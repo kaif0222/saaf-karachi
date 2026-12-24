@@ -1,0 +1,6 @@
+{
+  "name": "Saaf Karachi",
+  "description": "Clean & Cool Karachi — community waste reporting, Gemini recyclable scanning, clean-up verification, and heat-safety water and shade finder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

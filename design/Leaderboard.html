@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard — Saaf Karachi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="784ddab7c5980873===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E7C3A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E8F4E5',
+        'on-primary-container': '#003916',
+        'navy': '#14215A',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#DEE1FF',
+        'on-navy-container': '#06154F',
+        'sun-yellow': '#F7C531',
+        'on-sun-yellow': '#14215A',
+        'sun-yellow-soft': '#FFEFD0',
+        'on-sun-yellow-soft': '#3E2E00',
+        'open-red': '#E5383B',
+        'open-red-dark': '#BB1522',
+        'on-open-red-dark': '#FFFFFF',
+        'open-red-soft': '#FFEDEB',
+        'on-open-red-soft': '#930014',
+        'heat-orange': '#F28C28',
+        'heat-soft': '#FFEDE3',
+        'on-heat-soft': '#6E3900',
+        'water-blue': '#2D9CDB',
+        'water-soft': '#E6F2FF',
+        'on-water-soft': '#004B6F',
+        'shade-green': '#6FCF97',
+        'shade-soft': '#E8F4E5',
+        'on-shade-soft': '#005230',
+        'background': '#F6F8F7',
+        'on-background': '#14215A',
+        'surface': '#FFFFFF',
+        'on-surface': '#14215A',
+        'surface-variant': '#EDF2E9',
+        'on-surface-variant': '#434842',
+        'outline': '#8D928A',
+        'outline-variant': '#DFE4DB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-background flex flex-col relative shadow-[0_4px_24px_rgba(20,33,90,0.08)]">
+
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+        </div>
+        <div>
+          <h1 data-design-text-token="title-md" class="font-headline text-title-md text-navy leading-tight">Saaf Karachi</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant leading-tight">Clean &amp; Cool Karachi</p>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Karachi</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 pb-24 flex flex-col gap-4">
+
+      <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-navy">Top Volunteers this Week</h2>
+
+      <!-- Tabs: Volunteers, Areas -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-surface-variant border border-outline-variant" role="tablist" aria-label="Leaderboard view">
+        <button type="button" role="tab" aria-selected="true" onclick="switchTab(&#39;volunteers&#39;, this)" class="py-2.5 px-3 rounded-md bg-surface text-navy font-label text-label-md shadow-sm transition-colors duration-state-change">Volunteers</button>
+        <button type="button" role="tab" aria-selected="false" onclick="switchTab(&#39;areas&#39;, this)" class="py-2.5 px-3 rounded-md text-on-surface-variant font-label text-label-md hover:text-navy transition-colors duration-state-change">Areas</button>
+      </div>
+
+      <!-- Volunteers Panel -->
+      <div id="panel-volunteers" class="flex flex-col gap-4">
+        <!-- Podium for Top 3 -->
+        <section class="bg-surface rounded-lg p-4 border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)] grid grid-cols-3 items-end gap-2 pt-5">
+          <!-- #2 -->
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <div class="relative">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDy2kGkLye9oq1HKXF5_Jz6uAwZjlEbT0iejey1PmbMfpOxvPrUCEesprxNZmgKBdIRe4EMNdqMQVNlUFvZxFC8nFw05YTA4PJtqkih0XPfg9VBT85KHqPhSCQxRimN8a0AQ-XuAfrndLS3MxcSFJzeO-L7uYueKIPuvvCePnkDPrsQ7sdXUDZdqu07TA45qqd13IrEbGR96apwD0VDlunRfd5Tk_Q_my_5A_ejFrJjEvzl" alt="Ali Raza" class="w-12 h-12 rounded-full object-cover border-2 border-outline-variant" data-stitch-original-src="a1c4745ecd355818===../../images/avatar_ali.jpg">
+              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-navy text-on-navy font-label text-label-sm flex items-center justify-center tabular-nums">2</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-navy">Ali R.</span>
+            <div class="w-full py-2.5 px-1 rounded-t-md bg-surface-variant flex flex-col items-center">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-navy tabular-nums">12</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">clean-ups</span>
+            </div>
+          </div>
+
+          <!-- #1 -->
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <span class="material-symbols-outlined text-sun-yellow text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+            <div class="relative">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBrwa0TpkUWlJ--cM5CBaeKTPoZkR_cjBvHtPHMrCcW_X6PYd9zcWZvv7YD21e2f08ud1RCwoJL2CuX49JNFHxsLgGZFtBuIHbnDg8XJOvMw5wMVeu3syw7TVn4ZV-A3rpKlkM4-H0p8DoYdqf5PRd0BwtXTr2kA8pg2o-uUvHBTkAd4J5tIlMajTcFBwZpffBdvvwLBS-sknOrqA38oOPjTGhkRfFXAf7hx4GcR3yIJ_S8ye8" alt="Sana Tariq" class="w-14 h-14 rounded-full object-cover border-2 border-sun-yellow" data-stitch-original-src="79b998eb502e1721===../../images/avatar_sana.jpg">
+              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-sun-yellow text-on-sun-yellow font-label text-label-sm flex items-center justify-center tabular-nums">1</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-navy">Sana T.</span>
+            <div class="w-full py-3.5 px-1 rounded-t-md bg-primary-container flex flex-col items-center">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-primary tabular-nums">18</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">clean-ups</span>
+            </div>
+          </div>
+
+          <!-- #3 -->
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <div class="relative">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBymnFS3LQGvCtOOaLWEBPZsHBBiluThr0PqARTpupDjzvxWh1pgHK_VXENzsWM5rapfC4bsmO2snjzdsfzixuhYgPEZEYFtp7clQCBTvQPrvC1XhknuedmttvO37LN6jAshzJL8PwzGPISTTdAdVgVNifenE6lumNV3bbDkpQtg0355h95wjyu_dH0UpjjR8tX5Lw3tzW0jEh_NktcBnhHRvCVqGsGS8HoUqNCzjBQe2Tgmppz" alt="Bilal Ahmed" class="w-12 h-12 rounded-full object-cover border-2 border-outline-variant" data-stitch-original-src="7ba51cd280137715===../../images/avatar_bilal.jpg">
+              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-navy text-on-navy font-label text-label-sm flex items-center justify-center tabular-nums">3</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-navy">Bilal A.</span>
+            <div class="w-full py-2 px-1 rounded-t-md bg-surface-variant flex flex-col items-center">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-navy tabular-nums">9</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">clean-ups</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Highlighted Row: You - #4 - 7 clean-ups -->
+        <div class="rounded-lg p-3.5 bg-sun-yellow-soft border border-sun-yellow flex items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-sun-yellow text-on-sun-yellow font-label text-label-md flex items-center justify-center tabular-nums">#4</span>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-navy">You</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-sun-yellow-soft">North Karachi</p>
+            </div>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-navy tabular-nums">7 clean-ups</span>
+        </div>
+
+        <!-- Ranked List -->
+        <div class="flex flex-col gap-2.5">
+          <div class="bg-surface rounded-lg p-3.5 border border-outline-variant flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-surface-variant text-navy font-label text-label-md flex items-center justify-center tabular-nums">5</span>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-navy">Zainab Khan</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Gulshan-e-Iqbal</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">6 clean-ups</span>
+          </div>
+
+          <div class="bg-surface rounded-lg p-3.5 border border-outline-variant flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-surface-variant text-navy font-label text-label-md flex items-center justify-center tabular-nums">6</span>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-navy">Hamza Siddiqui</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Saddar</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">5 clean-ups</span>
+          </div>
+
+          <div class="bg-surface rounded-lg p-3.5 border border-outline-variant flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-surface-variant text-navy font-label text-label-md flex items-center justify-center tabular-nums">7</span>
+              <div>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-navy">Ayesha Malik</p>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Korangi</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">4 clean-ups</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Areas Panel (Hidden by default) -->
+      <div id="panel-areas" class="flex flex-col gap-2.5 hidden">
+        <div class="bg-surface rounded-lg p-4 border border-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center tabular-nums">1</span>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-navy">Gulshan</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Most active volunteers</p>
+            </div>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">42 clean-ups</span>
+        </div>
+
+        <div class="bg-surface rounded-lg p-4 border border-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-surface-variant text-navy font-label text-label-md flex items-center justify-center tabular-nums">2</span>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-navy">Korangi</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Fastest response time</p>
+            </div>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">31 clean-ups</span>
+        </div>
+
+        <div class="bg-surface rounded-lg p-4 border border-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-surface-variant text-navy font-label text-label-md flex items-center justify-center tabular-nums">3</span>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-navy">Saddar</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Commercial zone</p>
+            </div>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">24 clean-ups</span>
+        </div>
+
+        <div class="bg-surface rounded-lg p-4 border border-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-surface-variant text-navy font-label text-label-md flex items-center justify-center tabular-nums">4</span>
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-navy">Clifton</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Coastal &amp; parks</p>
+            </div>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">19 clean-ups</span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t border-outline-variant px-2 py-2 grid grid-cols-4 items-center">
+      <a href="../home-map/HomeMap.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+      </a>
+      <a href="../report-pile/ReportPile.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_camera</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Report</span>
+      </a>
+      <a href="../heat-mode/HeatMode.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">thermostat</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Heat</span>
+      </a>
+      <a href="../leaderboard/Leaderboard.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-primary" aria-current="page">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaderboard</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function switchTab(tab, btn) {
+      document.querySelectorAll('[role="tab"]').forEach(t => {
+        t.setAttribute('aria-selected', 'false');
+        t.classList.remove('bg-surface', 'text-navy', 'shadow-sm');
+        t.classList.add('text-on-surface-variant');
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.remove('text-on-surface-variant');
+      btn.classList.add('bg-surface', 'text-navy', 'shadow-sm');
+
+      document.getElementById('panel-volunteers').classList.toggle('hidden', tab !== 'volunteers');
+      document.getElementById('panel-areas').classList.toggle('hidden', tab !== 'areas');
+    }
+  </script>
+
+
+</body></html>

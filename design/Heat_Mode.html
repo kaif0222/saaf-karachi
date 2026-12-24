@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heat Mode — Saaf Karachi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="784ddab7c5980873===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E7C3A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E8F4E5',
+        'on-primary-container': '#003916',
+        'navy': '#14215A',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#DEE1FF',
+        'on-navy-container': '#06154F',
+        'sun-yellow': '#F7C531',
+        'on-sun-yellow': '#14215A',
+        'sun-yellow-soft': '#FFEFD0',
+        'on-sun-yellow-soft': '#3E2E00',
+        'open-red': '#E5383B',
+        'open-red-dark': '#BB1522',
+        'on-open-red-dark': '#FFFFFF',
+        'open-red-soft': '#FFEDEB',
+        'on-open-red-soft': '#930014',
+        'heat-orange': '#F28C28',
+        'heat-soft': '#FFEDE3',
+        'on-heat-soft': '#6E3900',
+        'water-blue': '#2D9CDB',
+        'water-soft': '#E6F2FF',
+        'on-water-soft': '#004B6F',
+        'shade-green': '#6FCF97',
+        'shade-soft': '#E8F4E5',
+        'on-shade-soft': '#005230',
+        'background': '#F6F8F7',
+        'on-background': '#14215A',
+        'surface': '#FFFFFF',
+        'on-surface': '#14215A',
+        'surface-variant': '#EDF2E9',
+        'on-surface-variant': '#434842',
+        'outline': '#8D928A',
+        'outline-variant': '#DFE4DB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-background flex flex-col relative shadow-[0_4px_24px_rgba(20,33,90,0.08)]">
+
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+        </div>
+        <div>
+          <h1 data-design-text-token="title-md" class="font-headline text-title-md text-navy leading-tight">Saaf Karachi</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant leading-tight">Clean &amp; Cool Karachi</p>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Karachi</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 pb-24 flex flex-col gap-4">
+
+      <!-- Big Gradient Orange-to-Red Card with Thermometer -->
+      <section class="rounded-lg p-4 bg-gradient-to-r from-heat-orange to-open-red shadow-[0_4px_16px_rgba(20,33,90,0.1)] flex flex-col gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-surface text-open-red-dark flex items-center justify-center shrink-0 shadow-sm">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">thermostat</span>
+          </div>
+          <div class="bg-surface/95 rounded-md px-3 py-2 flex-1">
+            <p data-design-text-token="title-lg" class="font-headline text-title-lg text-open-red-dark tabular-nums">Feels like 44 °C - Extreme heat</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-navy">Get to shade and drink water.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toggle Chips: Water, Shade, Both -->
+      <div class="flex items-center gap-2" role="group" aria-label="Filter cooling points">
+        <button type="button" onclick="filterHeat(&#39;water&#39;, this)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface text-navy border border-outline-variant font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-water-blue text-[16px]" aria-hidden="true">water_drop</span>
+          <span>Water</span>
+        </button>
+        <button type="button" onclick="filterHeat(&#39;shade&#39;, this)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface text-navy border border-outline-variant font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-primary text-[16px]" aria-hidden="true">park</span>
+          <span>Shade</span>
+        </button>
+        <button type="button" onclick="filterHeat(&#39;both&#39;, this)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-navy text-on-navy font-label text-label-md shadow-sm transition-colors duration-state-change">
+          <span>Both</span>
+        </button>
+      </div>
+
+      <!-- Map with Blue Water Drops, Green Tree Pins & User Blue Dot -->
+      <div class="relative h-52 rounded-lg overflow-hidden border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDs4zac-958Onl_MfBI2t1R3WtgBAwW-w4klqUm3y5MQ5n0bERUKOngUkt24083hl6Mphq7dn9F4pfIzZMQZ23qvXQ6Hl7-pOnz_PxJmVd8O0pm06s4rrSrbqM7aP1O-65WpPFyPzYHRiibHkUJZgA1JMd-w4DaNgYnu60ZfQIXh-92GSgeOG8yeBaFLpgkl_Gyr_59ZaMXLBenfBEGmiVoq2a34AvAzopYu5R-uxamMRmAtNIy9ZDys3q59g" alt="Karachi map showing nearby water and shade points" class="w-full h-full object-cover" data-stitch-original-src="5baec92e89727f96===../../images/karachi_street_map.jpg">
+
+        <!-- User Blue Dot -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center" aria-label="Your location">
+          <span class="w-7 h-7 rounded-full bg-water-soft opacity-75"></span>
+          <span class="absolute w-3.5 h-3.5 rounded-full bg-water-blue border-2 border-surface shadow-sm"></span>
+        </div>
+
+        <!-- Water Pin 1 -->
+        <div data-heat-pin="water" class="absolute top-[22%] left-[28%] w-9 h-9 rounded-full bg-water-blue border-2 border-surface shadow-md flex items-center justify-center text-on-primary" aria-label="Sabeel water point">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">water_drop</span>
+        </div>
+
+        <!-- Water Pin 2 -->
+        <div data-heat-pin="water" class="absolute bottom-[20%] right-[24%] w-9 h-9 rounded-full bg-water-blue border-2 border-surface shadow-md flex items-center justify-center text-on-primary" aria-label="Water cooler point">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">water_drop</span>
+        </div>
+
+        <!-- Shade Pin 1 -->
+        <div data-heat-pin="shade" class="absolute top-[26%] right-[22%] w-9 h-9 rounded-full bg-shade-green border-2 border-surface shadow-md flex items-center justify-center text-navy" aria-label="Aziz Bhatti Park shade">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">park</span>
+        </div>
+
+        <!-- Shade Pin 2 -->
+        <div data-heat-pin="shade" class="absolute bottom-[22%] left-[20%] w-9 h-9 rounded-full bg-shade-green border-2 border-surface shadow-md flex items-center justify-center text-navy" aria-label="Covered bus stop shade">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">park</span>
+        </div>
+      </div>
+
+      <!-- Bottom Sheet List -->
+      <section class="flex flex-col gap-3" aria-label="Nearby water and shade points">
+        <!-- Item 1: Sabeel -->
+        <!-- COMPONENT: card-action -->
+        <article data-heat-item="water" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface rounded-lg p-4 border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-water-soft text-on-water-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">water_drop</span>
+            </div>
+            <div class="min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-navy">Sabeel - Nagan Chowrangi</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">250 m · <span class="text-primary font-semibold">Working</span></p>
+            </div>
+          </div>
+          <button type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-water-soft text-on-water-soft font-label text-label-md shrink-0 hover:opacity-90">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions</span>
+            <span>Directions</span>
+          </button>
+        </article>
+
+        <!-- Item 2: Aziz Bhatti Park -->
+        <article data-heat-item="shade" class="bg-surface text-on-surface rounded-lg p-4 border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-shade-soft text-on-shade-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">park</span>
+            </div>
+            <div class="min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-navy">Aziz Bhatti Park (shade)</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">600 m</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0" aria-hidden="true">chevron_right</span>
+        </article>
+
+        <!-- Item 3: Covered bus stop -->
+        <article data-heat-item="shade" class="bg-surface text-on-surface rounded-lg p-4 border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-shade-soft text-on-shade-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_bus</span>
+            </div>
+            <div class="min-w-0">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-navy">Covered bus stop</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">750 m</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0" aria-hidden="true">chevron_right</span>
+        </article>
+      </section>
+
+      <!-- Outline Button "+ Add water or shade point" -->
+      <button type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[56px] px-6 rounded-lg bg-surface text-navy border border-outline-variant font-label hover:bg-surface-variant transition-colors duration-state-change">
+        <span data-design-text-token="label-lg" class="text-label-lg">+ Add water or shade point</span>
+      </button>
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t border-outline-variant px-2 py-2 grid grid-cols-4 items-center">
+      <a href="../home-map/HomeMap.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+      </a>
+      <a href="../report-pile/ReportPile.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_camera</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Report</span>
+      </a>
+      <a href="../heat-mode/HeatMode.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-primary" aria-current="page">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">thermostat</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Heat</span>
+      </a>
+      <a href="../leaderboard/Leaderboard.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaderboard</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function filterHeat(type, btn) {
+      document.querySelectorAll('[aria-label="Filter cooling points"] button').forEach(b => {
+        b.classList.remove('bg-navy', 'text-on-navy', 'shadow-sm');
+        b.classList.add('bg-surface', 'text-navy', 'border', 'border-outline-variant');
+      });
+      btn.classList.remove('bg-surface', 'text-navy', 'border', 'border-outline-variant');
+      btn.classList.add('bg-navy', 'text-on-navy', 'shadow-sm');
+
+      document.querySelectorAll('[data-heat-pin], [data-heat-item]').forEach(el => {
+        const elType = el.getAttribute('data-heat-pin') || el.getAttribute('data-heat-item');
+        if (type === 'both' || elType === type) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

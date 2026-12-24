@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Map — Saaf Karachi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="784ddab7c5980873===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0E7C3A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E8F4E5',
+        'on-primary-container': '#003916',
+        'navy': '#14215A',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#DEE1FF',
+        'on-navy-container': '#06154F',
+        'sun-yellow': '#F7C531',
+        'on-sun-yellow': '#14215A',
+        'sun-yellow-soft': '#FFEFD0',
+        'on-sun-yellow-soft': '#3E2E00',
+        'open-red': '#E5383B',
+        'open-red-dark': '#BB1522',
+        'on-open-red-dark': '#FFFFFF',
+        'open-red-soft': '#FFEDEB',
+        'on-open-red-soft': '#930014',
+        'heat-orange': '#F28C28',
+        'heat-soft': '#FFEDE3',
+        'on-heat-soft': '#6E3900',
+        'water-blue': '#2D9CDB',
+        'water-soft': '#E6F2FF',
+        'on-water-soft': '#004B6F',
+        'shade-green': '#6FCF97',
+        'shade-soft': '#E8F4E5',
+        'on-shade-soft': '#005230',
+        'background': '#F6F8F7',
+        'on-background': '#14215A',
+        'surface': '#FFFFFF',
+        'on-surface': '#14215A',
+        'surface-variant': '#EDF2E9',
+        'on-surface-variant': '#434842',
+        'outline': '#8D928A',
+        'outline-variant': '#DFE4DB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-background flex flex-col relative shadow-[0_4px_24px_rgba(20,33,90,0.08)]">
+
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+        </div>
+        <div>
+          <h1 data-design-text-token="title-md" class="font-headline text-title-md text-navy leading-tight">Saaf Karachi</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant leading-tight">Clean &amp; Cool Karachi</p>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Karachi</span>
+      </div>
+    </header>
+
+    <!-- Main Full-Screen Map Area -->
+    <main class="flex-1 relative flex flex-col pb-20 overflow-hidden">
+
+      <!-- Map Canvas Background -->
+      <div class="relative flex-1 min-h-[640px] w-full overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDs4zac-958Onl_MfBI2t1R3WtgBAwW-w4klqUm3y5MQ5n0bERUKOngUkt24083hl6Mphq7dn9F4pfIzZMQZ23qvXQ6Hl7-pOnz_PxJmVd8O0pm06s4rrSrbqM7aP1O-65WpPFyPzYHRiibHkUJZgA1JMd-w4DaNgYnu60ZfQIXh-92GSgeOG8yeBaFLpgkl_Gyr_59ZaMXLBenfBEGmiVoq2a34AvAzopYu5R-uxamMRmAtNIy9ZDys3q59g" alt="Karachi street map showing community waste and heat pins" class="absolute inset-0 w-full h-full object-cover" data-stitch-original-src="5baec92e89727f96===../../images/karachi_street_map.jpg">
+
+        <!-- Top Overlay: Slim Orange Heat Banner + Filter Chips -->
+        <div class="relative z-20 p-3 flex flex-col gap-2.5">
+          <!-- Slim Orange Heat Banner -->
+          <a href="../heat-mode/HeatMode.html" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-heat-orange text-navy shadow-[0_4px_16px_rgba(20,33,90,0.12)]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">thermostat</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Feels like 41 °C - Heat warning. Nearest water 300 m</span>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md underline shrink-0">View</span>
+          </a>
+
+          <!-- Filter Chips -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter map pins">
+            <!-- COMPONENT: chip-filter-active -->
+            <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" onclick="filterPins(&#39;all&#39;, this)" class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-navy text-on-navy font-label shadow-sm transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-md" class="text-label-md">All</span>
+            </button>
+            <!-- COMPONENT: chip-action -->
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="filterPins(&#39;open&#39;, this)" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-surface text-on-surface border border-outline-variant font-label shadow-sm transition-colors duration-state-change shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-open-red" aria-hidden="true"></span>
+              <span data-design-text-token="label-md" class="text-label-md">Open</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="filterPins(&#39;claimed&#39;, this)" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-surface text-on-surface border border-outline-variant font-label shadow-sm transition-colors duration-state-change shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-sun-yellow" aria-hidden="true"></span>
+              <span data-design-text-token="label-md" class="text-label-md">Claimed</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" onclick="filterPins(&#39;cleaned&#39;, this)" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-surface text-on-surface border border-outline-variant font-label shadow-sm transition-colors duration-state-change shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+              <span data-design-text-token="label-md" class="text-label-md">Cleaned</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Map Pins Layer -->
+        <div id="map-pins" class="absolute inset-0 z-10 pointer-events-none">
+          <!-- Open Red Pin 1 (Nagan Chowrangi) -->
+          <a href="../pile-detail-open/PileDetailOpen.html" data-pin-status="open" class="pointer-events-auto absolute top-[34%] left-[24%] flex flex-col items-center group" aria-label="Open garbage pile at Nagan Chowrangi">
+            <div class="w-10 h-10 rounded-full bg-open-red border-2 border-surface shadow-md flex items-center justify-center text-on-open-red-dark group-hover:scale-110 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+            </div>
+            <span class="mt-1 px-2 py-0.5 rounded-full bg-surface text-navy font-label text-label-sm shadow-sm border border-outline-variant">Nagan</span>
+          </a>
+
+          <!-- Open Red Pin 2 (Gulshan) -->
+          <a href="../pile-detail-open/PileDetailOpen.html" data-pin-status="open" class="pointer-events-auto absolute top-[52%] left-[64%] flex flex-col items-center group" aria-label="Open garbage pile at Gulshan Block 13">
+            <div class="w-10 h-10 rounded-full bg-open-red border-2 border-surface shadow-md flex items-center justify-center text-on-open-red-dark group-hover:scale-110 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+            </div>
+            <span class="mt-1 px-2 py-0.5 rounded-full bg-surface text-navy font-label text-label-sm shadow-sm border border-outline-variant">Gulshan</span>
+          </a>
+
+          <!-- Claimed Yellow Pin -->
+          <a href="../pile-detail-claimed/PileDetailClaimed.html" data-pin-status="claimed" class="pointer-events-auto absolute top-[44%] left-[44%] flex flex-col items-center group" aria-label="Claimed garbage pile by Ali">
+            <div class="w-10 h-10 rounded-full bg-sun-yellow border-2 border-surface shadow-md flex items-center justify-center text-on-sun-yellow group-hover:scale-110 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cleaning_services</span>
+            </div>
+            <span class="mt-1 px-2 py-0.5 rounded-full bg-surface text-navy font-label text-label-sm shadow-sm border border-outline-variant">Claimed</span>
+          </a>
+
+          <!-- Cleaned Green Pin -->
+          <a href="../cleanup-done/CleanupDone.html" data-pin-status="cleaned" class="pointer-events-auto absolute top-[62%] left-[22%] flex flex-col items-center group" aria-label="Cleaned spot">
+            <div class="w-10 h-10 rounded-full bg-primary border-2 border-surface shadow-md flex items-center justify-center text-on-primary group-hover:scale-110 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            </div>
+            <span class="mt-1 px-2 py-0.5 rounded-full bg-surface text-navy font-label text-label-sm shadow-sm border border-outline-variant">Cleaned</span>
+          </a>
+
+          <!-- Water Blue Drop Pin -->
+          <a href="../heat-mode/HeatMode.html" data-pin-status="all" class="pointer-events-auto absolute top-[28%] left-[72%] flex flex-col items-center" aria-label="Water point Sabeel">
+            <div class="w-8 h-8 rounded-full bg-water-blue border-2 border-surface shadow-md flex items-center justify-center text-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">water_drop</span>
+            </div>
+          </a>
+
+          <!-- Shade Green Tree Pin -->
+          <a href="../heat-mode/HeatMode.html" data-pin-status="all" class="pointer-events-auto absolute top-[68%] left-[70%] flex flex-col items-center" aria-label="Shade point Park">
+            <div class="w-8 h-8 rounded-full bg-shade-green border-2 border-surface shadow-md flex items-center justify-center text-navy">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">park</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Bottom Overlay: Small Legend Card + Floating Report Pile Button -->
+        <div class="absolute bottom-4 left-3 right-3 z-20 flex items-end justify-between gap-3">
+          <!-- Small Legend Card -->
+          <div class="bg-surface/95 rounded-lg p-3 border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.1)] flex flex-col gap-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-open-red shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-navy">Open pile</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-sun-yellow shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-navy">Claimed</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-navy">Cleaned</span>
+            </div>
+          </div>
+
+          <!-- Floating Green Button with Camera Icon -->
+          <!-- COMPONENT: button-with-icon -->
+          <a href="../report-pile/ReportPile.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 min-h-[56px] px-5 rounded-full bg-primary text-on-primary font-label shadow-[0_6px_20px_rgba(14,124,58,0.35)] hover:opacity-95 active:scale-[0.98] transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Report Pile</span>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <!-- Shared Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t border-outline-variant px-2 py-2 grid grid-cols-4 items-center">
+      <a href="../home-map/HomeMap.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-primary" aria-current="page">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">map</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+      </a>
+      <a href="../report-pile/ReportPile.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_camera</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Report</span>
+      </a>
+      <a href="../heat-mode/HeatMode.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">thermostat</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Heat</span>
+      </a>
+      <a href="../leaderboard/Leaderboard.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaderboard</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function filterPins(status, btn) {
+      document.querySelectorAll('[aria-label="Filter map pins"] button').forEach(b => {
+        b.setAttribute('aria-pressed', 'false');
+        b.classList.remove('bg-navy', 'text-on-navy');
+        b.classList.add('bg-surface', 'text-on-surface', 'border', 'border-outline-variant');
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('bg-surface', 'text-on-surface', 'border', 'border-outline-variant');
+      btn.classList.add('bg-navy', 'text-on-navy');
+
+      document.querySelectorAll('#map-pins [data-pin-status]').forEach(pin => {
+        const pinStatus = pin.getAttribute('data-pin-status');
+        if (status === 'all' || pinStatus === 'all' || pinStatus === status) {
+          pin.classList.remove('hidden');
+        } else {
+          pin.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

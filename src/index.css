@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0E7C3A;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #E8F4E5;
+  --color-on-primary-container: #003916;
+  --color-navy: #14215A;
+  --color-on-navy: #FFFFFF;
+  --color-navy-container: #DEE1FF;
+  --color-on-navy-container: #06154F;
+  --color-sun-yellow: #F7C531;
+  --color-on-sun-yellow: #14215A;
+  --color-sun-yellow-soft: #FFEFD0;
+  --color-on-sun-yellow-soft: #3E2E00;
+  --color-open-red: #E5383B;
+  --color-open-red-dark: #BB1522;
+  --color-on-open-red-dark: #FFFFFF;
+  --color-open-red-soft: #FFEDEB;
+  --color-on-open-red-soft: #930014;
+  --color-heat-orange: #F28C28;
+  --color-heat-soft: #FFEDE3;
+  --color-on-heat-soft: #6E3900;
+  --color-water-blue: #2D9CDB;
+  --color-water-soft: #E6F2FF;
+  --color-on-water-soft: #004B6F;
+  --color-shade-green: #6FCF97;
+  --color-shade-soft: #E8F4E5;
+  --color-on-shade-soft: #005230;
+  --color-background: #F6F8F7;
+  --color-on-background: #14215A;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #14215A;
+  --color-surface-variant: #EDF2E9;
+  --color-on-surface-variant: #434842;
+  --color-outline: #8D928A;
+  --color-outline-variant: #DFE4DB;
+
+  --font-display: "Poppins", sans-serif;
+  --font-headline: "Poppins", sans-serif;
+  --font-title: "Poppins", sans-serif;
+  --font-body: "Poppins", sans-serif;
+  --font-label: "Poppins", sans-serif;
+
+  --text-display-lg: 2.25rem;
+  --text-display-lg--line-height: 2.75rem;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg-mobile: 1.75rem;
+  --text-display-lg-mobile--line-height: 2.125rem;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg: 1.5rem;
+  --text-headline-lg--line-height: 1.875rem;
+  --text-headline-lg--letter-spacing: -0.2px;
+  --text-headline-md: 1.25rem;
+  --text-headline-md--line-height: 1.625rem;
+  --text-headline-md--letter-spacing: -0.1px;
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.5rem;
+  --text-title-md: 0.9375rem;
+  --text-title-md--line-height: 1.25rem;
+  --text-body-lg: 0.9375rem;
+  --text-body-lg--line-height: 1.375rem;
+  --text-body-md: 0.8125rem;
+  --text-body-md--line-height: 1.1875rem;
+  --text-label-lg: 0.9375rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 0.875rem;
+  --text-label-sm--letter-spacing: 0.2px;
+
+  --shadow-card: 0 4px 16px rgba(20, 33, 90, 0.06);
+  --shadow-overlay: 0 4px 16px rgba(20, 33, 90, 0.12);
+  --shadow-fab: 0 6px 20px rgba(14, 124, 58, 0.35);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+.material-symbols-filled {
+  font-variation-settings: "FILL" 1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
