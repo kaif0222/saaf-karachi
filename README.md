@@ -4,6 +4,8 @@
 
 Garbage piles up on Karachi's streets and extreme heat puts families at risk. Saaf Karachi lets anyone report a garbage pile in seconds, lets volunteers claim and finish clean-ups with photo proof, and warns people about dangerous heat while pointing them to the nearest water and shade.
 
+**Live demo:** https://saaf-karachi-218471525481.asia-south1.run.app (Google Cloud Run, asia-south1)
+
 ## Features
 
 ### Must-haves
