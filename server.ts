@@ -1,4 +1,6 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+// Read .env.local first (Vite/AI Studio habit), then .env. Real env vars (Cloud Run) always win.
+dotenv.config({ path: [".env.local", ".env"], quiet: true } as never);
 import express, { type Request, type Response } from "express";
 import { GoogleGenAI } from "@google/genai";
 import path from "path";
