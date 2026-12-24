@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { useApp } from "../lib/appContext";
 import { useAuth } from "../lib/auth";
+import { ActivityFeed } from "../components/ActivityFeed";
 import { ROLE_FEATURES, ROLE_LABEL, type Role } from "../lib/roles";
 
 const STEPS = [
@@ -105,6 +106,19 @@ export function LandingPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* Live */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 pt-16 w-full grid lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-5">
+          <p className="font-label font-bold text-label-md uppercase tracking-wider text-primary">Happening now</p>
+          <h2 className="mt-1 font-display font-bold text-[1.8rem] md:text-[2.2rem] leading-tight text-navy">Real people, real streets, right now</h2>
+          <p className="mt-2 font-body text-body-lg text-on-surface-variant">Every report, claim and verified clean-up shows up here the moment it happens, across all 25 towns.</p>
+          <Link to="/impact" className="mt-5 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-navy text-on-navy font-label font-semibold text-label-lg">
+            <Icon name="monitoring" className="text-[20px]" /> See city impact
+          </Link>
+        </div>
+        <div className="lg:col-span-7"><ActivityFeed piles={piles} limit={6} /></div>
       </section>
 
       {/* Hierarchy */}

@@ -22,6 +22,7 @@ const BASE_TABS: NavTab[] = [
   { to: "/drives", label: "Drives", icon: "groups" },
   { to: "/heat", label: "Heat", icon: "thermostat" },
   { to: "/leaderboard", label: "Ranks", icon: "leaderboard" },
+  { to: "/impact", label: "Impact", icon: "monitoring" },
 ];
 
 export function AppShell({ children, fullBleedMobile = false, bare = false }: AppShellProps) {
@@ -117,6 +118,7 @@ export function AppShell({ children, fullBleedMobile = false, bare = false }: Ap
                     {official && <MenuItem icon="space_dashboard" label="Dashboard" onClick={() => navigate("/dashboard")} />}
                     <MenuItem icon="groups" label="Clean-up drives" onClick={() => navigate("/drives")} />
                     <MenuItem icon="leaderboard" label="Leaderboard" onClick={() => navigate("/leaderboard")} />
+                    <MenuItem icon="monitoring" label="City impact" onClick={() => navigate("/impact")} />
                     <div className="h-px bg-outline-variant my-1" />
                     <MenuItem
                       icon="logout"

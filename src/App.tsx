@@ -45,6 +45,7 @@ const PlanPage = lazy(() => import("./pages/PlanPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const DrivesPage = lazy(() => import("./pages/DrivesPage"));
+const ImpactPage = lazy(() => import("./pages/ImpactPage"));
 
 export default function App() {
   const navigate = useNavigate();
@@ -414,6 +415,7 @@ export default function App() {
             <Route path="/pile/:id" element={<PileRoute />} />
             <Route path="/plan" element={<PlanPage />} />
             <Route path="/drives" element={<DrivesPage />} />
+            <Route path="/impact" element={<ImpactPage />} />
             <Route
               path="/heat"
               element={
