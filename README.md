@@ -61,6 +61,11 @@ One-tap buttons are on the Log in page under "Demo accounts for judges".
 - `firestore.rules`: everyone can read the map; only signed-in users write; you can't promote yourself; only higher officials appoint lower ones; only the Mayor can broadcast city alerts.
 - Claims use Firestore transactions (no double claims) with 24-hour expiry.
 
+## Architecture
+Full diagrams, data flows, data model and security model: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+Quality: TypeScript strict type check, 18 unit tests (vitest) and a GitHub Actions CI on every push.
+
 ## Tech stack
 | Layer | Tech |
 |---|---|
