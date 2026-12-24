@@ -1,24 +1,21 @@
 import type { AreaEntry, CoolingPoint, VolunteerEntry, WastePile } from "../types";
 
+// Demo photos are bundled in /public/seed (Wikimedia Commons, CC BY-SA) so they load for everyone.
 export const STITCH_IMAGES = {
-  map: "https://lh3.googleusercontent.com/aida/ALJJyrDs4zac-958Onl_MfBI2t1R3WtgBAwW-w4klqUm3y5MQ5n0bERUKOngUkt24083hl6Mphq7dn9F4pfIzZMQZ23qvXQ6Hl7-pOnz_PxJmVd8O0pm06s4rrSrbqM7aP1O-65WpPFyPzYHRiibHkUJZgA1JMd-w4DaNgYnu60ZfQIXh-92GSgeOG8yeBaFLpgkl_Gyr_59ZaMXLBenfBEGmiVoq2a34AvAzopYu5R-uxamMRmAtNIy9ZDys3q59g",
-  gulshanPile:
-    "https://lh3.googleusercontent.com/aida/ALJJyrCbV_0ktB9YFTadlJx-UPg7yU3FQKpFkBjWCRaB7ODDp0IzNSYQjcv5-Zvyd2RytzUfV9rApTztPBLOQVMRJRNvycH55-YtokHR5FNVS4UB8k15jW730hZZ-mpEm3WYjkpghNgVpVZpdExkQ7GfCOgxmXsbqCOH82hUUBRwuoDEl1e1qtPpY_a9Ram1Z7KPv_-kICpa8hRGe_7e-cHeKEmnu3UoBXYv8Jf6YwKhPQEaVqRTshvYuHIM_3T8mcQK",
-  naganPile:
-    "https://lh3.googleusercontent.com/aida/ALJJyrCBnlbcSvRNdsOptEMD1TKm6ISSngmNDtRBiUKeY_OM1EpN0J_XRSVUeMAoZkXaghrTtvejkolX--JYOwO3CBAaXvGs2YXpOhQQJK7P7OPOOcLUfGGyVUC_CMjE9cfUHvSO0mB3ZVuVgLDoUir2Ff5jxhJdtldB3GT3gUhpi98ftRxMacbQjlhvPNDWK_P1C3xZn4NqjDixta1Asxol1Slr96U3UQJvi-7r5dcjp9SY1KE4LzinY7ovuLhUAw",
-  cleanedAfter:
-    "https://lh3.googleusercontent.com/aida/ALJJyrALAEL0cd1b0AQpK_YdH9ler0j-lVKJxFhCr9L5Pm_d41Bh5rD3PatHYBTPoBCAZvQYgVdJCsTbSexqvuWdYpOe8u5rTHAvrBvuRZIgHeNZsRCt8etX8JnXvVFZGLSqfGliZrnTIrcHjhszyfiHtz3PmTfhqoxTd-_Vxcyf3FFAN8609xWrEI0TVEijUyjZgJAR86GD3S9TgxU_yNCTbbuqFAhpjhRpAlMZmmnLcRt6_3QXdO9nFMRymKiOjRg",
-  avatarAli:
-    "https://lh3.googleusercontent.com/aida/ALJJyrDy2kGkLye9oq1HKXF5_Jz6uAwZjlEbT0iejey1PmbMfpOxvPrUCEesprxNZmgKBdIRe4EMNdqMQVNlUFvZxFC8nFw05YTA4PJtqkih0XPfg9VBT85KHqPhSCQxRimN8a0AQ-XuAfrndLS3MxcSFJzeO-L7uYueKIPuvvCePnkDPrsQ7sdXUDZdqu07TA45qqd13IrEbGR96apwD0VDlunRfd5Tk_Q_my_5A_ejFrJjEvzl",
-  avatarSana:
-    "https://lh3.googleusercontent.com/aida/ALJJyrBrwa0TpkUWlJ--cM5CBaeKTPoZkR_cjBvHtPHMrCcW_X6PYd9zcWZvv7YD21e2f08ud1RCwoJL2CuX49JNFHxsLgGZFtBuIHbnDg8XJOvMw5wMVeu3syw7TVn4ZV-A3rpKlkM4-H0p8DoYdqf5PRd0BwtXTr2kA8pg2o-uUvHBTkAd4J5tIlMajTcFBwZpffBdvvwLBS-sknOrqA38oOPjTGhkRfFXAf7hx4GcR3yIJ_S8ye8",
-  avatarBilal:
-    "https://lh3.googleusercontent.com/aida/ALJJyrBymnFS3LQGvCtOOaLWEBPZsHBBiluThr0PqARTpupDjzvxWh1pgHK_VXENzsWM5rapfC4bsmO2snjzdsfzixuhYgPEZEYFtp7clQCBTvQPrvC1XhknuedmttvO37LN6jAshzJL8PwzGPISTTdAdVgVNifenE6lumNV3bbDkpQtg0355h95wjyu_dH0UpjjR8tX5Lw3tzW0jEh_NktcBnhHRvCVqGsGS8HoUqNCzjBQe2Tgmppz",
+  map: "",
+  gulshanPile: "/seed/pile-street.jpg",
+  naganPile: "/seed/pile-karachi.jpg",
+  cleanedAfter: "/seed/clean-street.jpg",
+  avatarAli: "",
+  avatarSana: "",
+  avatarBilal: "",
 };
 
 export const INITIAL_PILES: WastePile[] = [
   {
     id: "pile-nagan",
+    lat: 24.9636,
+    lng: 67.0647,
     pinLabel: "Nagan",
     title: "Nagan Chowrangi, North Karachi",
     neighborhood: "North Karachi",
@@ -38,7 +35,7 @@ export const INITIAL_PILES: WastePile[] = [
     ],
     hazards: ["Broken glass - careful"],
     scrapValuePkr: 150,
-    tip: "Separate bottles and cans - a kabadiwala will buy them.",
+    tip: "Keep bottles and cans in a separate bag for recycling.",
     heatFeelsLike: 43,
     bestCleanTime: "6-8 am (31 °C)",
     nearestWaterDist: "180 m",
@@ -46,6 +43,8 @@ export const INITIAL_PILES: WastePile[] = [
   },
   {
     id: "pile-gulshan",
+    lat: 24.918,
+    lng: 67.0971,
     pinLabel: "Gulshan",
     title: "Gulshan-e-Iqbal, Block 13",
     neighborhood: "Gulshan-e-Iqbal",
@@ -65,7 +64,7 @@ export const INITIAL_PILES: WastePile[] = [
     ],
     hazards: ["Sharp tin edge - careful"],
     scrapValuePkr: 110,
-    tip: "Stack dry cardboard flat for quicker kabadiwala pickup.",
+    tip: "Stack dry cardboard flat and keep it away from wet waste.",
     heatFeelsLike: 41,
     bestCleanTime: "6-8 am (31 °C)",
     nearestWaterDist: "300 m",
@@ -73,6 +72,8 @@ export const INITIAL_PILES: WastePile[] = [
   },
   {
     id: "pile-claimed-1",
+    lat: 24.9582,
+    lng: 67.0595,
     pinLabel: "Claimed",
     title: "Nagan Chowrangi, North Karachi",
     neighborhood: "North Karachi",
@@ -94,7 +95,7 @@ export const INITIAL_PILES: WastePile[] = [
     ],
     hazards: ["Broken glass - careful"],
     scrapValuePkr: 150,
-    tip: "Separate bottles and cans - a kabadiwala will buy them.",
+    tip: "Keep bottles and cans in a separate bag for recycling.",
     heatFeelsLike: 43,
     bestCleanTime: "6-8 am (31 °C)",
     nearestWaterDist: "180 m",
@@ -102,6 +103,8 @@ export const INITIAL_PILES: WastePile[] = [
   },
   {
     id: "pile-cleaned-1",
+    lat: 24.938,
+    lng: 67.073,
     pinLabel: "Cleaned",
     title: "Federal B Area, Block 7",
     neighborhood: "North Karachi",
@@ -124,7 +127,7 @@ export const INITIAL_PILES: WastePile[] = [
     ],
     hazards: ["Broken glass - careful"],
     scrapValuePkr: 150,
-    tip: "Separate bottles and cans - a kabadiwala will buy them.",
+    tip: "Keep bottles and cans in a separate bag for recycling.",
     heatFeelsLike: 41,
     bestCleanTime: "6-8 am (31 °C)",
     nearestWaterDist: "240 m",
@@ -142,6 +145,8 @@ export const INITIAL_PILES: WastePile[] = [
 export const INITIAL_COOLING_POINTS: CoolingPoint[] = [
   {
     id: "cool-1",
+    lat: 24.9645,
+    lng: 67.0662,
     type: "water",
     icon: "water_drop",
     name: "Sabeel - Nagan Chowrangi",
@@ -153,6 +158,8 @@ export const INITIAL_COOLING_POINTS: CoolingPoint[] = [
   },
   {
     id: "cool-2",
+    lat: 24.9196,
+    lng: 67.0938,
     type: "shade",
     icon: "park",
     name: "Aziz Bhatti Park (shade)",
@@ -163,6 +170,8 @@ export const INITIAL_COOLING_POINTS: CoolingPoint[] = [
   },
   {
     id: "cool-3",
+    lat: 24.961,
+    lng: 67.0622,
     type: "shade",
     icon: "directions_bus",
     name: "Covered bus stop",
@@ -173,6 +182,8 @@ export const INITIAL_COOLING_POINTS: CoolingPoint[] = [
   },
   {
     id: "cool-4",
+    lat: 24.9168,
+    lng: 67.0992,
     type: "water",
     icon: "water_drop",
     name: "Water cooler - Gulshan Block 13",
@@ -183,6 +194,72 @@ export const INITIAL_COOLING_POINTS: CoolingPoint[] = [
     directionsNote: "Public chilled water dispenser outside the corner mosque entrance.",
   },
 ];
+
+// Extra real-world style cooling points across Karachi (approximate locations for the demo).
+INITIAL_COOLING_POINTS.push(
+  {
+    id: "cool-5",
+    lat: 24.8712,
+    lng: 67.0722,
+    type: "shade",
+    icon: "park",
+    name: "Hill Park (shade)",
+    distanceLabel: "",
+    mapX: 0,
+    mapY: 0,
+    directionsNote: "Tree-covered walking track around the hilltop, benches near the main gate.",
+  },
+  {
+    id: "cool-6",
+    lat: 24.8606,
+    lng: 67.0286,
+    type: "water",
+    icon: "water_drop",
+    name: "Sabeel - Empress Market, Saddar",
+    distanceLabel: "",
+    status: "Working",
+    mapX: 0,
+    mapY: 0,
+    directionsNote: "Clay-pot sabeel beside the market's clock-tower entrance.",
+  },
+  {
+    id: "cool-7",
+    lat: 24.8125,
+    lng: 67.0327,
+    type: "shade",
+    icon: "park",
+    name: "Bagh Ibne Qasim, Clifton (shade)",
+    distanceLabel: "",
+    mapX: 0,
+    mapY: 0,
+    directionsNote: "Large shaded lawns; enter from the Clifton side gate.",
+  },
+  {
+    id: "cool-8",
+    lat: 24.8318,
+    lng: 67.1272,
+    type: "water",
+    icon: "water_drop",
+    name: "Water cooler - Korangi Crossing",
+    distanceLabel: "",
+    status: "Working",
+    mapX: 0,
+    mapY: 0,
+    directionsNote: "Chilled public cooler outside the petrol pump mosque.",
+  },
+  {
+    id: "cool-9",
+    lat: 24.9272,
+    lng: 67.0336,
+    type: "shade",
+    icon: "directions_bus",
+    name: "Green Line shelter - Nazimabad",
+    distanceLabel: "",
+    mapX: 0,
+    mapY: 0,
+    directionsNote: "Covered BRT station platform with fans.",
+  }
+);
 
 export const INITIAL_VOLUNTEERS: VolunteerEntry[] = [
   {
@@ -208,14 +285,6 @@ export const INITIAL_VOLUNTEERS: VolunteerEntry[] = [
     area: "Saddar",
     cleanups: 9,
     avatarUrl: STITCH_IMAGES.avatarBilal,
-  },
-  {
-    id: "vol-you",
-    name: "You",
-    shortName: "You",
-    area: "North Karachi",
-    cleanups: 7,
-    isCurrentUser: true,
   },
   {
     id: "vol-zainab",

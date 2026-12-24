@@ -1,8 +1,10 @@
-import { useRef, useState, type ChangeEvent, type PointerEvent } from "react";
-import { KARACHI_REPORT_SPOTS, STITCH_IMAGES } from "../data/seedData";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { STITCH_IMAGES } from "../data/seedData";
 import type { PileSize } from "../types";
 import { Icon } from "../components/Icon";
 import { SafeImage } from "../components/SafeImage";
+import { LiveMap } from "../components/LiveMap";
+import { reverseGeocode, type LatLng } from "../lib/geo";
 
 export interface ReportDraft {
   photoUrl: string;
@@ -11,8 +13,8 @@ export interface ReportDraft {
   spotLabel: string;
   neighborhood: string;
   pinLabel: string;
-  mapX: number;
-  mapY: number;
+  lat: number;
+  lng: number;
 }
 
 interface ReportPileScreenProps {
@@ -21,6 +23,8 @@ interface ReportPileScreenProps {
   errorMessage: string | null;
   onClearError: () => void;
   onNotify: (text: string, tone?: "info" | "success" | "error") => void;
+  userLocation: LatLng;
+  hasGps: boolean;
 }
 
 const PILE_SIZES: PileSize[] = ["Small", "Medium", "Large"];
@@ -31,18 +35,33 @@ export function ReportPileScreen({
   errorMessage,
   onClearError,
   onNotify,
+  userLocation,
+  hasGps,
 }: ReportPileScreenProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const mapRef = useRef<HTMLDivElement | null>(null);
-  const draggingRef = useRef(false);
 
   const [photoUrl, setPhotoUrl] = useState(STITCH_IMAGES.gulshanPile);
   const [size, setSize] = useState<PileSize>("Medium");
   const [note, setNote] = useState("");
-  const [spotIndex, setSpotIndex] = useState(0);
-  const [pinPos, setPinPos] = useState({ x: 50, y: 50 });
+  const [pos, setPos] = useState<LatLng>(userLocation);
+  const [movedByUser, setMovedByUser] = useState(false);
+  const [place, setPlace] = useState({ label: "Finding location...", neighborhood: "Karachi" });
 
-  const activeSpot = KARACHI_REPORT_SPOTS[spotIndex];
+  // Follow the GPS fix until the reporter drags the pin themselves.
+  useEffect(() => {
+    if (!movedByUser) setPos(userLocation);
+  }, [userLocation.lat, userLocation.lng, movedByUser]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const t = setTimeout(() => {
+      reverseGeocode(pos).then((r) => !cancelled && setPlace(r));
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [pos.lat, pos.lng]);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -61,41 +80,17 @@ export function ReportPileScreen({
     reader.readAsDataURL(file);
   };
 
-  const updatePinFromPointer = (e: PointerEvent<HTMLDivElement>) => {
-    const el = mapRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = Math.min(90, Math.max(10, ((e.clientX - rect.left) / rect.width) * 100));
-    const y = Math.min(86, Math.max(14, ((e.clientY - rect.top) / rect.height) * 100));
-    setPinPos({ x, y });
-  };
-
-  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    draggingRef.current = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    updatePinFromPointer(e);
-  };
-
-  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!draggingRef.current) return;
-    updatePinFromPointer(e);
-  };
-
-  const handlePointerUp = () => {
-    draggingRef.current = false;
-  };
-
   const handleSubmit = async () => {
     onClearError();
     await onSubmit({
       photoUrl,
       size,
       note: note.trim(),
-      spotLabel: activeSpot.label,
-      neighborhood: activeSpot.neighborhood,
-      pinLabel: activeSpot.pinLabel,
-      mapX: Math.round(18 + (pinPos.x / 100) * 64),
-      mapY: Math.round(24 + (pinPos.y / 100) * 52),
+      spotLabel: place.label,
+      neighborhood: place.neighborhood,
+      pinLabel: place.label.split(",")[0].slice(0, 18),
+      lat: pos.lat,
+      lng: pos.lng,
     });
   };
 
@@ -138,30 +133,22 @@ export function ReportPileScreen({
           </div>
 
           <article className="bg-surface text-on-surface rounded-2xl overflow-hidden border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)] flex flex-col">
-            <div
-              ref={mapRef}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
-              role="application"
-              aria-label="Drag pin to adjust location"
-              className="relative h-28 lg:h-40 w-full overflow-hidden touch-none select-none cursor-crosshair bg-surface-variant"
-            >
-              <SafeImage
-                src={STITCH_IMAGES.map}
-                alt={`Map preview showing ${activeSpot.label}`}
-                fallbackIcon="map"
-                className="w-full h-full object-cover pointer-events-none"
+            <div className="relative h-40 lg:h-56 w-full overflow-hidden bg-surface-variant">
+              <LiveMap
+                center={pos}
+                markers={[]}
+                zoom={16}
+                className="w-full h-full"
+                draggable={{
+                  position: pos,
+                  onMove: (p) => {
+                    setMovedByUser(true);
+                    setPos(p);
+                  },
+                }}
               />
-              <div
-                style={{ top: `${pinPos.y}%`, left: `${pinPos.x}%` }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-open-red border-2 border-surface shadow-md flex items-center justify-center text-on-open-red-dark pointer-events-none"
-              >
-                <Icon name="location_on" className="text-[18px]" />
-              </div>
-              <span className="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-surface/95 text-navy font-label font-medium text-label-sm border border-outline-variant shadow-sm pointer-events-none">
-                Drag pin
+              <span className="absolute top-2 right-2 z-[500] px-2.5 py-1 rounded-full bg-surface/95 text-navy font-label font-medium text-label-sm border border-outline-variant shadow-sm pointer-events-none">
+                Drag pin or tap map
               </span>
             </div>
 
@@ -169,15 +156,18 @@ export function ReportPileScreen({
               <div className="flex items-center gap-2.5 min-w-0">
                 <Icon name="my_location" className="text-primary text-[20px] shrink-0" />
                 <p className="font-title font-semibold text-title-md text-navy truncate">
-                  {activeSpot.label} - Location detected
+                  {place.label} - {hasGps ? "Location detected" : "Set pin on map"}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setSpotIndex((prev) => (prev + 1) % KARACHI_REPORT_SPOTS.length)}
+                onClick={() => {
+                  setMovedByUser(false);
+                  setPos(userLocation);
+                }}
                 className="font-label font-semibold text-label-sm text-primary hover:underline shrink-0"
               >
-                Change
+                My location
               </button>
             </div>
           </article>

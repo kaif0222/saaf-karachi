@@ -1,19 +1,25 @@
-import { useState, type FormEvent } from "react";
-import { STITCH_IMAGES } from "../data/seedData";
+import { useMemo, useState, type FormEvent } from "react";
 import type { CoolingPoint, HeatFilter } from "../types";
 import { Icon } from "../components/Icon";
-import { SafeImage } from "../components/SafeImage";
+import { LiveMap, type MapMarker } from "../components/LiveMap";
+import { directionsUrl, type LatLng } from "../lib/geo";
+import { setHeatSimulated, type HeatInfo } from "../lib/heat";
+import { setCoolingPointStatus } from "../lib/db";
 
 interface HeatModeScreenProps {
   coolingPoints: CoolingPoint[];
   onAddCoolingPoint: (point: Omit<CoolingPoint, "id">) => void;
   onNotify: (text: string, tone?: "info" | "success" | "error") => void;
+  userLocation: LatLng;
+  heat: HeatInfo;
 }
 
 export function HeatModeScreen({
   coolingPoints,
   onAddCoolingPoint,
   onNotify,
+  userLocation,
+  heat,
 }: HeatModeScreenProps) {
   const [filter, setFilter] = useState<HeatFilter>("both");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -27,6 +33,28 @@ export function HeatModeScreen({
   const visiblePoints =
     filter === "both" ? coolingPoints : coolingPoints.filter((p) => p.type === filter);
 
+  const markers = useMemo<MapMarker[]>(
+    () =>
+      visiblePoints.map((pt) => ({
+        id: pt.id,
+        lat: pt.lat,
+        lng: pt.lng,
+        size: 34,
+        icon: pt.icon,
+        highlight: selectedId === pt.id,
+        colorClass: pt.type === "water" ? "bg-water-blue text-white" : "bg-shade-green text-navy",
+        onClick: () => setSelectedId((cur) => (cur === pt.id ? null : pt.id)),
+      })),
+    [visiblePoints, selectedId]
+  );
+
+  const bannerGradient =
+    heat.level === "normal"
+      ? "from-shade-green to-primary"
+      : heat.level === "caution"
+        ? "from-sun-yellow to-heat-orange"
+        : "from-heat-orange to-open-red";
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = newName.trim();
@@ -39,10 +67,12 @@ export function HeatModeScreen({
       name: trimmed,
       type: newType,
       icon: newType === "water" ? "water_drop" : "park",
-      distanceLabel: newDistance.trim() || "400 m",
+      distanceLabel: "",
       status: newType === "water" ? "Working" : undefined,
-      mapX: 30 + Math.floor(Math.random() * 44),
-      mapY: 22 + Math.floor(Math.random() * 52),
+      lat: userLocation.lat,
+      lng: userLocation.lng,
+      mapX: 0,
+      mapY: 0,
       directionsNote:
         newNote.trim() ||
         (newType === "water"
@@ -61,18 +91,29 @@ export function HeatModeScreen({
   return (
     <div className="flex flex-col gap-4 max-w-[520px] md:max-w-none mx-auto w-full">
       {/* Extreme Heat Gradient Banner */}
-      <section className="rounded-2xl p-4 bg-gradient-to-r from-heat-orange to-open-red shadow-[0_4px_16px_rgba(20,33,90,0.1)]">
+      <section className={`rounded-2xl p-4 bg-gradient-to-r ${bannerGradient} shadow-[0_4px_16px_rgba(20,33,90,0.1)]`}>
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-surface text-open-red-dark flex items-center justify-center shrink-0 shadow-sm">
             <Icon name="thermostat" className="text-[28px]" />
           </div>
           <div className="bg-surface/95 rounded-xl px-3.5 py-2.5 flex-1">
             <p className="font-headline font-semibold text-title-lg text-open-red-dark tabular-nums">
-              Feels like 44 °C - Extreme heat
+              Feels like {heat.feelsLike} °C - {heat.headline}
             </p>
-            <p className="font-body text-body-md text-navy">Get to shade and drink water.</p>
+            <p className="font-body text-body-md text-navy">
+              {heat.advice} Safest clean-up time: {heat.bestCleanTime}.
+            </p>
           </div>
         </div>
+        <label className="mt-3 flex items-center justify-end gap-2 text-white font-label font-semibold text-label-sm cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={heat.simulated}
+            onChange={(e) => setHeatSimulated(e.target.checked)}
+            className="w-4 h-4 accent-navy"
+          />
+          Simulate heatwave (demo)
+        </label>
       </section>
 
       {/* Filter Toggle Chips */}
@@ -128,42 +169,13 @@ export function HeatModeScreen({
       {/* Responsive Split on Desktop: Map + Cooling Points List */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-6 relative h-52 lg:h-[420px] rounded-2xl overflow-hidden border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)] bg-surface-variant">
-          <SafeImage
-            src={STITCH_IMAGES.map}
-            alt="Karachi map showing nearby water and shade points"
-            fallbackIcon="map"
-            fallbackLabel="Cooling map"
-            className="w-full h-full object-cover"
+          <LiveMap
+            center={userLocation}
+            user={userLocation}
+            markers={markers}
+            zoom={13}
+            className="w-full h-full"
           />
-
-          {/* User Blue Location Dot */}
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none"
-            aria-label="Your location"
-          >
-            <span className="w-8 h-8 rounded-full bg-water-soft opacity-80" />
-            <span className="absolute w-3.5 h-3.5 rounded-full bg-water-blue border-2 border-surface shadow-sm" />
-          </div>
-
-          {visiblePoints.map((pt) => {
-            const isSelected = selectedId === pt.id;
-            return (
-              <button
-                key={pt.id}
-                type="button"
-                onClick={() => setSelectedId(isSelected ? null : pt.id)}
-                style={{ top: `${pt.mapY}%`, left: `${pt.mapX}%` }}
-                aria-label={pt.name}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full border-2 border-surface shadow-md flex items-center justify-center transition-transform ${
-                  pt.type === "water"
-                    ? "bg-water-blue text-on-primary"
-                    : "bg-shade-green text-navy"
-                } ${isSelected ? "scale-125 ring-4 ring-navy/25" : "hover:scale-110"}`}
-              >
-                <Icon name={pt.icon} className="text-[18px]" />
-              </button>
-            );
-          })}
         </div>
 
         <div className="lg:col-span-6 flex flex-col gap-3">
@@ -198,20 +210,19 @@ export function HeatModeScreen({
                           {pt.status && (
                             <>
                               {" · "}
-                              <span className="text-primary font-semibold">{pt.status}</span>
+                              <span className={pt.status === "Empty" ? "text-open-red-dark font-semibold" : "text-primary font-semibold"}>{pt.status}</span>
                             </>
                           )}
                         </p>
                       </div>
                     </div>
 
-                    {pt.type === "water" && pt.status === "Working" ? (
+                    {pt.status !== "Empty" ? (
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedId(isSelected ? null : pt.id);
-                          onNotify(`Walking route to ${pt.name} (${pt.distanceLabel})`, "info");
+                          window.open(directionsUrl(pt), "_blank", "noopener");
                         }}
                         className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-water-soft text-on-water-soft font-label font-semibold text-label-md shrink-0 hover:opacity-90"
                       >
@@ -229,7 +240,22 @@ export function HeatModeScreen({
                   {isSelected && (
                     <div className="mt-3 pt-3 border-t border-outline-variant text-body-md text-on-surface-variant flex items-start gap-2">
                       <Icon name="directions_walk" className="text-[18px] text-primary shrink-0 mt-0.5" />
-                      <span>{pt.directionsNote}</span>
+                      <span className="flex-1">{pt.directionsNote}</span>
+                      {pt.type === "water" && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const next = pt.status === "Empty" ? "Working" : "Empty";
+                            setCoolingPointStatus(pt.id, next)
+                              .then(() => onNotify(`Marked ${next.toLowerCase()}. Thanks!`, "success"))
+                              .catch(() => onNotify("Could not update right now.", "error"));
+                          }}
+                          className="shrink-0 px-3 py-1.5 rounded-full border border-outline-variant font-label font-semibold text-label-sm text-navy hover:bg-surface-variant"
+                        >
+                          {pt.status === "Empty" ? "Mark working" : "Mark empty"}
+                        </button>
+                      )}
                     </div>
                   )}
                 </article>
@@ -302,9 +328,9 @@ export function HeatModeScreen({
               <div className="grid grid-cols-3 gap-2">
                 <input
                   type="text"
-                  value={newDistance}
-                  onChange={(e) => setNewDistance(e.target.value)}
-                  placeholder="400 m"
+                  value="At my location"
+                  readOnly
+                  aria-label="Point is saved at your current location"
                   className="col-span-1 rounded-xl bg-surface border border-outline-variant px-3 py-2.5 font-body text-body-md text-navy placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <input

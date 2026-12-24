@@ -11,7 +11,13 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
-const ALLOWED_IMAGE_HOSTS = new Set(["lh3.googleusercontent.com"]);
+const ALLOWED_IMAGE_HOSTS = new Set([
+  "lh3.googleusercontent.com",
+  "firebasestorage.googleapis.com",
+  "storage.googleapis.com",
+]);
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 function getGeminiClient(): GoogleGenAI {
@@ -19,15 +25,46 @@ function getGeminiClient(): GoogleGenAI {
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured in environment secrets.");
   }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: { headers: { "User-Agent": "aistudio-build" } },
-  });
+  return new GoogleGenAI({ apiKey });
 }
 
-async function resolveImageBlock(
-  input: string
-): Promise<{ type: "image"; mime_type: string; data: string }> {
+type ImageBlock = { type: "image"; mime_type: string; data: string };
+
+function toPart(block: ImageBlock) {
+  return { inlineData: { mimeType: block.mime_type, data: block.data } };
+}
+
+async function askGeminiJson(parts: unknown[], systemInstruction: string, schema: unknown) {
+  const ai = getGeminiClient();
+  // Try the main model, then fall back if Google is busy (503/429/404), so the demo never dead-ends.
+  const models = [...new Set([GEMINI_MODEL, ...FALLBACK_MODELS])];
+  let lastError: unknown;
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [{ role: "user", parts: parts as never }],
+        config: {
+          systemInstruction,
+          responseMimeType: "application/json",
+          responseJsonSchema: schema,
+          temperature: 0.2,
+        },
+      });
+      const rawText = response.text?.trim();
+      if (!rawText) return null;
+      return JSON.parse(rawText);
+    } catch (error) {
+      lastError = error;
+      const status = (error as { status?: number })?.status;
+      console.warn(`Gemini ${model} failed (${status ?? "?"}):`, String((error as Error)?.message).slice(0, 200));
+      if (status === 400 || status === 403) break; // bad request / bad key: retrying won't help
+    }
+  }
+  throw lastError;
+}
+
+async function resolveImageBlock(input: string): Promise<ImageBlock> {
   if (!input || typeof input !== "string") {
     throw new Error("Image input is required.");
   }
@@ -41,6 +78,15 @@ async function resolveImageBlock(
       throw new Error("Image exceeds the 10 MB limit.");
     }
     return { type: "image", mime_type: mimeType, data: base64 };
+  }
+
+  // Bundled demo photos (e.g. "/seed/pile-karachi.jpg").
+  if (/^\/seed\/[a-zA-Z0-9._-]+\.(jpe?g|png|webp)$/.test(input)) {
+    const candidates = [path.resolve(__dirname, "public", input.slice(1)), path.resolve(__dirname, "dist", input.slice(1))];
+    const file = candidates.find((f) => fs.existsSync(f));
+    if (!file) throw new Error("Demo photo not found.");
+    const ext = path.extname(file).slice(1).replace("jpg", "jpeg");
+    return { type: "image", mime_type: `image/${ext}`, data: fs.readFileSync(file).toString("base64") };
   }
 
   let parsedUrl: URL;
@@ -87,19 +133,19 @@ function mapGeminiError(error: unknown): { status: number; message: string } {
   if (raw.includes("GEMINI_API_KEY is not configured")) {
     return {
       status: 503,
-      message: "Gemini API key is not configured. Check Settings > Secrets.",
+      message: "Gemini API key is not configured. Set GEMINI_API_KEY in your .env file (or Cloud Run variables).",
     };
   }
   if (status === 403 || raw.includes("PERMISSION_DENIED") || raw.includes("API_KEY_INVALID")) {
     return {
       status: 403,
-      message: "Gemini API key was rejected. Check Settings > Secrets.",
+      message: "Gemini API key was rejected. Set GEMINI_API_KEY in your .env file (or Cloud Run variables).",
     };
   }
   if (status === 429 || raw.includes("RESOURCE_EXHAUSTED")) {
     return {
       status: 429,
-      message: "Gemini quota reached. Try again shortly or check billing in Settings > Secrets.",
+      message: "Gemini quota reached. Try again shortly or check your Gemini API quota.",
     };
   }
   return { status: status >= 400 && status < 600 ? status : 500, message: raw };
@@ -108,6 +154,10 @@ function mapGeminiError(error: unknown): { status: number; message: string } {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: "15mb" }));
+
+  app.get("/api/health", (_req: Request, res: Response) => {
+    res.json({ ok: true, model: GEMINI_MODEL, gemini: Boolean(process.env.GEMINI_API_KEY) });
+  });
 
   app.post("/api/scan-pile", async (req: Request, res: Response) => {
     try {
@@ -119,62 +169,53 @@ async function startServer() {
       };
 
       const imageBlock = await resolveImageBlock(image || "");
-      const ai = getGeminiClient();
 
       const prompt = [
-        "Inspect this roadside garbage pile photo from Karachi, Pakistan for a community cleanup app called Saaf Karachi.",
+        "Inspect this photo of a garbage pile reported in Karachi, Pakistan, for the community clean-up app Saaf Karachi.",
         `User-selected size: ${size || "Medium"}. Area: ${area || "Karachi"}.`,
-        note ? `Volunteer note: ${note}` : "",
-        "Identify visible recyclable materials with approximate counts (such as PET bottles, Cardboard, Aluminium cans, Glass jars, Plastic bags), any safety hazards (such as Broken glass, Sharp metal, Medical waste, Chemical leaks), realistic estimated scrap value in Pakistani Rupees (PKR), a practical 1-sentence sorting tip mentioning kabadiwala where relevant, an urgency priority score from 1 to 10, and estimated total weight in kg.",
-        "Keep every label concise and plain English. Hazard items should end with ' - careful' when actionable.",
+        note ? `Reporter note: ${note}` : "",
+        "First decide if the photo really shows garbage or litter (isGarbage).",
+        "List visible RECYCLABLE materials with approximate counts (e.g. PET bottles, Cardboard, Aluminium cans, Glass bottles, Plastic bags, Paper).",
+        "List safety hazards volunteers should know (e.g. Broken glass, Sharp metal, Medical waste, Burning waste); end each with ' - careful'.",
+        "Give one short practical sorting tip for volunteers (under 20 words), an urgency priority score 1-10, and estimated total weight in kg.",
+        "Plain English, concise labels. If it is not garbage, return empty lists and priority 1.",
       ]
         .filter(Boolean)
         .join(" ");
 
-      const interaction = await ai.interactions.create({
-        model: "gemini-helium",
-        system_instruction:
-          "You are a concise waste-auditing assistant for Saaf Karachi. Respond strictly with the requested JSON schema using realistic, grounded estimates from the photo.",
-        input: [imageBlock, { type: "text", text: prompt }],
-        store: false,
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: {
-            type: "object",
-            properties: {
-              recyclables: {
-                type: "array",
-                items: {
-                  type: "object",
-                  properties: {
-                    label: { type: "string" },
-                    count: { type: "integer" },
-                  },
-                  required: ["label", "count"],
-                },
+      const parsed = await askGeminiJson(
+        [toPart(imageBlock), { text: prompt }],
+        "You are a concise waste-auditing assistant for Saaf Karachi. Respond only with JSON matching the schema, using realistic estimates grounded in the photo.",
+        {
+          type: "object",
+          properties: {
+            isGarbage: { type: "boolean" },
+            recyclables: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { label: { type: "string" }, count: { type: "integer" } },
+                required: ["label", "count"],
               },
-              hazards: {
-                type: "array",
-                items: { type: "string" },
-              },
-              scrapValuePkr: { type: "integer" },
-              tip: { type: "string" },
-              priorityScore: { type: "integer" },
-              estimatedKg: { type: "integer" },
             },
-            required: ["recyclables", "hazards", "scrapValuePkr", "tip", "priorityScore", "estimatedKg"],
+            hazards: { type: "array", items: { type: "string" } },
+            tip: { type: "string" },
+            priorityScore: { type: "integer" },
+            estimatedKg: { type: "integer" },
           },
-        },
-      });
+          required: ["isGarbage", "recyclables", "hazards", "tip", "priorityScore", "estimatedKg"],
+        }
+      );
 
-      const rawText = interaction.output_text?.trim();
-      if (!rawText) {
+      if (!parsed) {
         res.status(502).json({ error: "Gemini returned an empty scan result." });
         return;
       }
+      if (parsed.isGarbage === false) {
+        res.status(422).json({ error: "This photo doesn't look like a garbage pile. Please retake it." });
+        return;
+      }
 
-      const parsed = JSON.parse(rawText);
       res.json(parsed);
     } catch (error) {
       const mapped = mapGeminiError(error);
@@ -195,44 +236,33 @@ async function startServer() {
         resolveImageBlock(afterImage || ""),
       ]);
 
-      const ai = getGeminiClient();
-
-      const interaction = await ai.interactions.create({
-        model: "gemini-helium",
-        system_instruction:
-          "You verify community street clean-ups by comparing a BEFORE photo and an AFTER photo. Be honest, practical, and concise. Return strictly the requested JSON schema.",
-        input: [
-          beforeBlock,
-          afterBlock,
+      const parsed = await askGeminiJson(
+        [
+          toPart(beforeBlock),
+          toPart(afterBlock),
           {
-            type: "text",
-            text: `Compare the first image (BEFORE) and second image (AFTER) for a clean-up in ${area || "Karachi"}. Determine if the garbage pile appears cleaned up, provide a confidence percentage (0 to 100), a short summary like 'Looks clean - 92% confident' or 'Still needs attention - 74% confident', and a 4-to-7 word detail line like 'Verified by photo comparison'.`,
+            text: `The first image is BEFORE and the second is AFTER a community clean-up in ${area || "Karachi"}. Decide if the garbage pile appears cleaned up and whether it is likely the same place. Give a confidence percentage (0-100), a short summary like 'Looks clean - 92% confident' or 'Still needs attention - 74% confident', and a 4-to-7 word detail line like 'Verified by photo comparison'.`,
           },
         ],
-        store: false,
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema: {
-            type: "object",
-            properties: {
-              looksClean: { type: "boolean" },
-              confidence: { type: "integer" },
-              summary: { type: "string" },
-              detail: { type: "string" },
-            },
-            required: ["looksClean", "confidence", "summary", "detail"],
+        "You verify community street clean-ups by comparing a BEFORE photo and an AFTER photo. Be honest and concise. Respond only with JSON matching the schema.",
+        {
+          type: "object",
+          properties: {
+            looksClean: { type: "boolean" },
+            samePlaceLikely: { type: "boolean" },
+            confidence: { type: "integer" },
+            summary: { type: "string" },
+            detail: { type: "string" },
           },
-        },
-      });
+          required: ["looksClean", "samePlaceLikely", "confidence", "summary", "detail"],
+        }
+      );
 
-      const rawText = interaction.output_text?.trim();
-      if (!rawText) {
+      if (!parsed) {
         res.status(502).json({ error: "Gemini returned an empty verification result." });
         return;
       }
 
-      const parsed = JSON.parse(rawText);
       res.json(parsed);
     } catch (error) {
       const mapped = mapGeminiError(error);

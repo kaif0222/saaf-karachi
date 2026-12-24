@@ -24,7 +24,7 @@ export interface RecyclableItem {
 export interface ScanAnalysis {
   recyclables: RecyclableItem[];
   hazards: string[];
-  scrapValuePkr: number;
+  scrapValuePkr?: number;
   tip: string;
   priorityScore: number;
   estimatedKg: number;
@@ -41,6 +41,13 @@ export interface CleanupVerification {
 
 export interface WastePile {
   id: string;
+  lat: number;
+  lng: number;
+  createdAt?: number;
+  claimedAt?: number;
+  doneAt?: number;
+  claimedByUid?: string;
+  reporterUid?: string;
   pinLabel: string;
   title: string;
   neighborhood: string;
@@ -59,7 +66,7 @@ export interface WastePile {
   note?: string;
   recyclables: RecyclableItem[];
   hazards: string[];
-  scrapValuePkr: number;
+  scrapValuePkr?: number;
   tip: string;
   heatFeelsLike: number;
   bestCleanTime: string;
@@ -70,6 +77,9 @@ export interface WastePile {
 
 export interface CoolingPoint {
   id: string;
+  lat: number;
+  lng: number;
+  updatedAt?: number;
   type: "water" | "shade";
   icon: "water_drop" | "park" | "directions_bus";
   name: string;
@@ -82,6 +92,7 @@ export interface CoolingPoint {
 
 export interface VolunteerEntry {
   id: string;
+  uid?: string;
   name: string;
   shortName: string;
   area: string;

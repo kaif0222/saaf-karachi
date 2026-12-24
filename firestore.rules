@@ -1,0 +1,11 @@
+rules_version = '2';
+// Hackathon rules: anyone signed in (anonymous is fine) can read and write.
+// Tighten before real launch.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}

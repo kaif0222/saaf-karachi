@@ -1,10 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { INITIAL_AREAS, INITIAL_COOLING_POINTS, INITIAL_PILES, INITIAL_VOLUNTEERS } from "./data/seedData";
+import { ensureSignedIn } from "./lib/firebase";
 import {
-  INITIAL_AREAS,
-  INITIAL_COOLING_POINTS,
-  INITIAL_PILES,
-  INITIAL_VOLUNTEERS,
-} from "./data/seedData";
+  CLAIM_TTL_MS,
+  ClaimError,
+  addCoolingPoint,
+  claimPile,
+  completePile,
+  createPile,
+  releaseClaim,
+  seedIfEmpty,
+  subscribeAll,
+  uploadPhoto,
+} from "./lib/db";
+import { compressImage, distanceMeters, formatDistance, timeAgo, useUserLocation } from "./lib/geo";
+import { useHeat } from "./lib/heat";
 import type {
   AppScreen,
   AreaEntry,
@@ -24,55 +34,31 @@ import { PileDetailClaimedScreen } from "./screens/PileDetailClaimedScreen";
 import { CleanupDoneScreen } from "./screens/CleanupDoneScreen";
 import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 
-const STORAGE_KEY = "saaf_karachi_state_v1";
+const NAME_KEY = "saaf_volunteer_name";
 
-interface PersistedState {
-  piles: WastePile[];
-  coolingPoints: CoolingPoint[];
-  volunteers: VolunteerEntry[];
-  areas: AreaEntry[];
-}
-
-function loadState(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      if (
-        Array.isArray(parsed.piles) &&
-        Array.isArray(parsed.coolingPoints) &&
-        Array.isArray(parsed.volunteers) &&
-        Array.isArray(parsed.areas)
-      ) {
-        return {
-          piles: parsed.piles,
-          coolingPoints: parsed.coolingPoints,
-          volunteers: parsed.volunteers,
-          areas: parsed.areas,
-        };
-      }
-    }
-  } catch {
-    // Ignore invalid storage entries
-  }
-  return {
-    piles: INITIAL_PILES,
-    coolingPoints: INITIAL_COOLING_POINTS,
-    volunteers: INITIAL_VOLUNTEERS,
-    areas: INITIAL_AREAS,
-  };
+function getVolunteerName(): string | null {
+  const saved = localStorage.getItem(NAME_KEY);
+  if (saved) return saved;
+  const typed = window.prompt("Your name for the volunteer leaderboard?", "")?.trim();
+  if (!typed) return null;
+  localStorage.setItem(NAME_KEY, typed);
+  return typed;
 }
 
 export default function App() {
-  const [initial] = useState<PersistedState>(() => loadState());
-  const [piles, setPiles] = useState<WastePile[]>(initial.piles);
-  const [coolingPoints, setCoolingPoints] = useState<CoolingPoint[]>(initial.coolingPoints);
-  const [volunteers, setVolunteers] = useState<VolunteerEntry[]>(initial.volunteers);
-  const [areas, setAreas] = useState<AreaEntry[]>(initial.areas);
+  // Live data from Firestore (seed data shows instantly while it connects).
+  const [rawPiles, setRawPiles] = useState<WastePile[]>(INITIAL_PILES);
+  const [rawPoints, setRawPoints] = useState<CoolingPoint[]>(INITIAL_COOLING_POINTS);
+  const [rawVolunteers, setRawVolunteers] = useState<VolunteerEntry[]>(INITIAL_VOLUNTEERS);
+  const [areas, setAreas] = useState<AreaEntry[]>(INITIAL_AREAS);
+  const [uid, setUid] = useState<string | null>(null);
+
+  const { location: userLoc, isReal: hasGps } = useUserLocation();
+  const heat = useHeat(userLoc);
 
   const [screen, setScreen] = useState<AppScreen>("map");
   const [mapFilter, setMapFilter] = useState<MapFilter>("all");
-  const [selectedPileId, setSelectedPileId] = useState<string>(initial.piles[0]?.id || "pile-nagan");
+  const [selectedPileId, setSelectedPileId] = useState<string>(INITIAL_PILES[0]?.id || "pile-nagan");
 
   const [isScanning, setIsScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -83,13 +69,78 @@ export default function App() {
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   useEffect(() => {
-    try {
-      const payload: PersistedState = { piles, coolingPoints, volunteers, areas };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // Storage quota full (e.g., very large photos) — keep state in memory
+    let unsub: (() => void) | undefined;
+    ensureSignedIn()
+      .then(async (user) => {
+        setUid(user.uid);
+        await seedIfEmpty().catch((e) => console.warn("Seed skipped:", e));
+        unsub = subscribeAll(
+          (d) => {
+            if (d.piles) setRawPiles(d.piles);
+            if (d.coolingPoints) setRawPoints(d.coolingPoints);
+            if (d.volunteers) setRawVolunteers(d.volunteers);
+            if (d.areas) setAreas(d.areas);
+          },
+          (e) => console.error("Firestore:", e)
+        );
+      })
+      .catch((e) => {
+        console.error("Firebase sign-in failed:", e);
+        setToast({ id: Date.now(), text: "Offline demo mode: could not reach Firebase.", tone: "error" });
+      });
+    return () => unsub?.();
+  }, []);
+
+  // Cooling points with live distance from the user, nearest first.
+  const coolingPoints = useMemo(
+    () =>
+      rawPoints
+        .map((c) => ({ ...c, _d: distanceMeters(userLoc, c) }))
+        .sort((a, b) => a._d - b._d)
+        .map(({ _d, ...c }) => ({ ...c, distanceLabel: formatDistance(_d) })),
+    [rawPoints, userLoc]
+  );
+
+  // Piles enriched with distance, time labels, expired claims and heat-safe advice.
+  const piles = useMemo(
+    () =>
+      rawPiles.map((p) => {
+        const expired = p.status === "claimed" && p.claimedAt && Date.now() - p.claimedAt > CLAIM_TTL_MS;
+        const nearestWater = rawPoints
+          .filter((c) => c.type === "water" && c.status !== "Empty")
+          .map((c) => ({ c, d: distanceMeters(p, c) }))
+          .sort((a, b) => a.d - b.d)[0];
+        return {
+          ...p,
+          status: expired ? "open" : p.status,
+          distanceLabel: `${formatDistance(distanceMeters(userLoc, p))} away`,
+          reportedAgo: timeAgo(p.createdAt),
+          claimedAgo: timeAgo(p.claimedAt),
+          heatFeelsLike: heat.feelsLike,
+          bestCleanTime: heat.bestCleanTime,
+          nearestWaterDist: nearestWater ? formatDistance(nearestWater.d) : "-",
+          nearestWaterName: nearestWater ? nearestWater.c.name : "No water point nearby",
+        } as WastePile;
+      }),
+    [rawPiles, rawPoints, userLoc, heat.feelsLike, heat.bestCleanTime]
+  );
+
+  // Open a pile directly from a shared WhatsApp link (?pile=ID).
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("pile");
+    const target = id && piles.find((p) => p.id === id);
+    if (target) {
+      setSelectedPileId(target.id);
+      setScreen(target.status === "open" ? "pile-open" : target.status === "claimed" ? "pile-claimed" : "cleanup-done");
+      window.history.replaceState(null, "", window.location.pathname);
     }
-  }, [piles, coolingPoints, volunteers, areas]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rawPiles.length]);
+
+  const volunteers = useMemo(
+    () => rawVolunteers.map((v) => ({ ...v, isCurrentUser: Boolean(uid && v.id === uid) })),
+    [rawVolunteers, uid]
+  );
 
   const notify = useCallback((text: string, tone: "info" | "success" | "error" = "info") => {
     setToast({ id: Date.now(), text, tone });
@@ -98,7 +149,8 @@ export default function App() {
   const activePile = piles.find((p) => p.id === selectedPileId) || piles[0];
 
   const sortedVolunteers = [...volunteers].sort((a, b) => b.cleanups - a.cleanups);
-  const userRank = Math.max(1, sortedVolunteers.findIndex((v) => v.isCurrentUser) + 1);
+  const myIndex = sortedVolunteers.findIndex((v) => v.isCurrentUser);
+  const userRank = myIndex >= 0 ? myIndex + 1 : sortedVolunteers.length + 1;
 
   const handleNavigate = (next: AppScreen) => {
     setScanError(null);
@@ -124,16 +176,19 @@ export default function App() {
     setIsScanning(true);
     setScanError(null);
     try {
-      const resp = await fetch("/api/scan-pile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          image: draft.photoUrl,
-          size: draft.size,
-          area: draft.spotLabel,
-          note: draft.note,
+      const photo = await compressImage(draft.photoUrl);
+      // Run the Gemini scan and the photo upload at the same time.
+      const [resp, storedUrl] = await Promise.all([
+        fetch("/api/scan-pile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: photo, size: draft.size, area: draft.spotLabel, note: draft.note }),
         }),
-      });
+        uploadPhoto(photo, "reports").catch((e) => {
+          console.warn("Photo upload failed, keeping inline photo:", e);
+          return photo;
+        }),
+      ]);
 
       const data = await resp.json();
       if (!resp.ok) {
@@ -143,31 +198,38 @@ export default function App() {
 
       const newPile: WastePile = {
         id: `pile-${Date.now()}`,
+        lat: draft.lat,
+        lng: draft.lng,
+        createdAt: Date.now(),
+        reporterUid: uid || undefined,
         pinLabel: draft.pinLabel,
         title: draft.spotLabel,
         neighborhood: draft.neighborhood,
-        distanceLabel: "0.4 km away",
+        distanceLabel: "",
         reportedAgo: "Just now",
         size: draft.size,
-        priorityScore: Math.min(10, Math.max(1, Number(data.priorityScore) || 7)),
-        estimatedKg: Math.max(3, Number(data.estimatedKg) || 15),
+        priorityScore: Math.min(10, Math.max(1, Number(data.priorityScore) || 5)),
+        estimatedKg: Math.max(1, Number(data.estimatedKg) || 10),
         status: "open",
-        mapX: draft.mapX,
-        mapY: draft.mapY,
-        photoUrl: draft.photoUrl,
+        mapX: 0,
+        mapY: 0,
+        photoUrl: storedUrl,
         note: draft.note || undefined,
         recyclables: Array.isArray(data.recyclables) ? data.recyclables : [],
         hazards: Array.isArray(data.hazards) ? data.hazards : [],
-        scrapValuePkr: Number(data.scrapValuePkr) || 0,
-        tip: data.tip || "Separate dry recyclables for your local kabadiwala.",
-        heatFeelsLike: 41,
-        bestCleanTime: "6-8 am (31 °C)",
-        nearestWaterDist: "300 m",
-        nearestWaterName: "Sabeel cooler",
+        tip: data.tip || "Keep dry recyclables (bottles, cans, cardboard) in a separate bag.",
+        heatFeelsLike: heat.feelsLike,
+        bestCleanTime: heat.bestCleanTime,
+        nearestWaterDist: "",
+        nearestWaterName: "",
       };
 
-      setPiles((prev) => [newPile, ...prev]);
+      setRawPiles((prev) => [newPile, ...prev]);
       setSelectedPileId(newPile.id);
+      await createPile(newPile).catch((e) => {
+        console.error(e);
+        notify("Saved on this phone only: could not reach the database.", "error");
+      });
       setScreen("scan-result");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
@@ -177,29 +239,47 @@ export default function App() {
     }
   };
 
-  const handleClaimPile = () => {
+  const handleClaimPile = async () => {
     if (!activePile) return;
-    setPiles((prev) =>
-      prev.map((p) =>
-        p.id === activePile.id
-          ? { ...p, status: "claimed", claimedBy: "Ali", claimedAgo: "just now" }
-          : p
-      )
-    );
-    setScreen("pile-claimed");
-    notify("Clean-up claimed! You have 24 hours to finish.", "success");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const name = getVolunteerName();
+    if (!name) {
+      notify("Add your name to claim a clean-up.", "info");
+      return;
+    }
+    if (heat.level === "extreme") {
+      const go = window.confirm(
+        `Feels like ${heat.feelsLike} °C right now. Safer time to clean: ${heat.bestCleanTime}. Claim anyway?`
+      );
+      if (!go) return;
+    }
+    try {
+      await claimPile(activePile.id, uid || "guest", name);
+      setScreen("pile-claimed");
+      notify("Clean-up claimed! You have 24 hours to finish.", "success");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      notify(e instanceof ClaimError ? e.message : "Could not claim right now. Try again.", "error");
+    }
   };
 
-  const handleReleaseClaim = () => {
-    if (!activePile) return;
-    setPiles((prev) =>
-      prev.map((p) =>
-        p.id === activePile.id
-          ? { ...p, status: "open", claimedBy: undefined, claimedAgo: undefined }
-          : p
-      )
+  const handleClaimRoute = async (ids: string[]) => {
+    const name = getVolunteerName();
+    if (!name) {
+      notify("Add your name to claim clean-ups.", "info");
+      return;
+    }
+    const results = await Promise.allSettled(ids.map((id) => claimPile(id, uid || "guest", name)));
+    const ok = results.filter((r) => r.status === "fulfilled").length;
+    notify(
+      ok === ids.length ? `Route claimed: ${ok} piles are yours for 24 hours.` : `Claimed ${ok} of ${ids.length}; others were taken.`,
+      ok ? "success" : "error"
     );
+  };
+
+  const handleReleaseClaim = async () => {
+    if (!activePile) return;
+    const original = rawPiles.find((p) => p.id === activePile.id);
+    await releaseClaim(activePile.id, original?.title.split(",")[0] || "Open").catch(() => {});
     setScreen("pile-open");
     notify("Claim released back to open volunteers.", "info");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -210,61 +290,66 @@ export default function App() {
     setIsVerifying(true);
     setVerifyError(null);
     try {
-      const resp = await fetch("/api/verify-cleanup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          beforeImage: activePile.photoUrl,
-          afterImage: afterPhotoUrl,
-          area: activePile.title,
+      // Proof of presence: the volunteer should be at the spot when marking it done.
+      if (hasGps) {
+        const d = distanceMeters(userLoc, activePile);
+        if (d > 200) {
+          const go = window.confirm(
+            `You seem to be ${formatDistance(d)} from this spot. Mark it done anyway?`
+          );
+          if (!go) return;
+        }
+      }
+
+      const after = await compressImage(afterPhotoUrl);
+      const [resp, storedAfter] = await Promise.all([
+        fetch("/api/verify-cleanup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ beforeImage: activePile.photoUrl, afterImage: after, area: activePile.title }),
         }),
-      });
+        uploadPhoto(after, "after").catch(() => after),
+      ]);
       const data = await resp.json();
       if (!resp.ok) {
         setVerifyError(data?.error || "Could not verify clean-up photo right now.");
         return;
       }
 
-      const wasAlreadyCleaned = activePile.status === "cleaned";
-
-      setPiles((prev) =>
-        prev.map((p) =>
-          p.id === activePile.id
-            ? {
-                ...p,
-                status: "cleaned",
-                pinLabel: "Cleaned",
-                afterPhotoUrl,
-                claimedBy: p.claimedBy || "Ali",
-                verification: {
-                  looksClean: Boolean(data.looksClean),
-                  confidence: Math.min(100, Math.max(0, Number(data.confidence) || 0)),
-                  summary: data.summary || "Looks clean",
-                  detail: data.detail || "Verified by photo comparison",
-                  source: "gemini",
-                },
-              }
-            : p
-        )
-      );
-
-      if (!wasAlreadyCleaned) {
-        setVolunteers((prev) =>
-          prev.map((v) => (v.isCurrentUser ? { ...v, cleanups: v.cleanups + 1 } : v))
+      if (data.looksClean === false) {
+        setVerifyError(
+          `${data.summary || "Gemini thinks the spot still needs work."} Take a clearer after-photo or finish the clean-up.`
         );
-        setAreas((prev) =>
-          prev.map((a) =>
-            activePile.neighborhood.toLowerCase().includes(a.name.toLowerCase()) ||
-            activePile.title.toLowerCase().includes(a.name.toLowerCase())
-              ? { ...a, cleanups: a.cleanups + 1 }
-              : a
-          )
-        );
+        return;
       }
+
+      let flagged = false;
+      if (data.samePlaceLikely === false) {
+        const ok = window.confirm(
+          "Gemini thinks the after-photo may be a different spot. Submit anyway? It will be flagged for review."
+        );
+        if (!ok) return;
+        flagged = true;
+      }
+
+      const name = getVolunteerName() || activePile.claimedBy || "Volunteer";
+      await completePile(
+        activePile,
+        storedAfter,
+        {
+          looksClean: true,
+          confidence: Math.min(100, Math.max(0, Number(data.confidence) || 0)),
+          summary: flagged ? "Cleaned - flagged for review" : data.summary || "Looks clean",
+          detail: flagged ? "After-photo may be a different spot" : data.detail || "Verified by photo comparison",
+          source: "gemini",
+        },
+        { uid: uid || "guest", name, area: activePile.neighborhood }
+      );
 
       setScreen("cleanup-done");
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
+    } catch (e) {
+      console.error(e);
       setVerifyError("Network error while verifying clean-up photos. Please try again.");
     } finally {
       setIsVerifying(false);
@@ -272,7 +357,7 @@ export default function App() {
   };
 
   const handleAddCoolingPoint = (point: Omit<CoolingPoint, "id">) => {
-    setCoolingPoints((prev) => [{ ...point, id: `cool-${Date.now()}` }, ...prev]);
+    addCoolingPoint(point).catch(() => notify("Could not save the point. Try again.", "error"));
   };
 
   const handleShare = async (pile: WastePile) => {
@@ -281,16 +366,10 @@ export default function App() {
         ? `Spot cleaned at ${pile.title} (~${pile.estimatedKg} kg removed) via Saaf Karachi!`
         : `Saaf Karachi alert: ${pile.size} waste pile at ${pile.title} (Priority ${pile.priorityScore}/10). Help clean it up during cool hours!`;
 
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareText);
-        notify("Share message copied for WhatsApp!", "success");
-      } else {
-        notify(shareText, "info");
-      }
-    } catch {
-      notify("Ready to share — copy from your browser bar.", "info");
-    }
+    const link = `${window.location.origin}/?pile=${pile.id}`;
+    const mapLink = `https://www.google.com/maps/search/?api=1&query=${pile.lat},${pile.lng}`;
+    const text = `${shareText}\nLocation: ${mapLink}\nClaim it here: ${link}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   };
 
   const renderScreen = () => {
@@ -305,12 +384,17 @@ export default function App() {
             onSelectPile={handleSelectPile}
             onOpenReport={() => handleNavigate("report")}
             onOpenHeat={() => handleNavigate("heat")}
+            userLocation={userLoc}
+            heat={heat}
+            onClaimRoute={handleClaimRoute}
           />
         );
       case "heat":
         return (
           <HeatModeScreen
             coolingPoints={coolingPoints}
+            userLocation={userLoc}
+            heat={heat}
             onAddCoolingPoint={handleAddCoolingPoint}
             onNotify={notify}
           />
@@ -318,6 +402,8 @@ export default function App() {
       case "report":
         return (
           <ReportPileScreen
+            userLocation={userLoc}
+            hasGps={hasGps}
             onSubmit={handleSubmitReport}
             isSubmitting={isScanning}
             errorMessage={scanError}

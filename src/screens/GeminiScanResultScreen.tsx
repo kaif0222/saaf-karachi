@@ -58,10 +58,10 @@ export function GeminiScanResultScreen({
 
         <div className="flex items-center justify-between p-3 rounded-xl bg-surface-variant">
           <span className="font-body text-body-md text-on-surface-variant">
-            Estimated scrap value
+            Priority and size
           </span>
           <span className="font-title font-semibold text-title-md text-primary tabular-nums">
-            About Rs {pile.scrapValuePkr} of scrap
+            {pile.priorityScore}/10 · ~{pile.estimatedKg} kg
           </span>
         </div>
       </article>
