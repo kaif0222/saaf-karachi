@@ -17,7 +17,8 @@ const ALLOWED_IMAGE_HOSTS = new Set([
   "storage.googleapis.com",
 ]);
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
-const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest"];
+const HEDGE_MS = 6_000;
 // Give each model at most 25 s so a slow upstream never leaves the user waiting for minutes.
 const GEMINI_TIMEOUT_MS = 25_000;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -38,30 +39,60 @@ function toPart(block: ImageBlock) {
 
 async function askGeminiJson(parts: unknown[], systemInstruction: string, schema: unknown) {
   const ai = getGeminiClient();
-  // Try the main model, then fall back if Google is busy (503/429/404), so the demo never dead-ends.
+  const call = async (model: string, timeout: number) => {
+    const response = await ai.models.generateContent({
+      model,
+      contents: [{ role: "user", parts: parts as never }],
+      config: {
+        systemInstruction,
+        responseMimeType: "application/json",
+        responseJsonSchema: schema,
+        temperature: 0.2,
+        // Short thinking: these are quick vision checks, and users are waiting on their phone.
+        thinkingConfig: { thinkingLevel: "low" } as never,
+        httpOptions: { timeout },
+      },
+    });
+    const rawText = response.text?.trim();
+    return rawText ? JSON.parse(rawText) : null;
+  };
+  const log = (model: string, error: unknown) =>
+    console.warn(`Gemini ${model} failed (${(error as { status?: number })?.status ?? "?"}):`, String((error as Error)?.message).slice(0, 200));
+
+  // Hedged request: start the main model; if it hasn't answered in HEDGE_MS (busy servers),
+  // also start the fast Lite model and use whichever answers first. Keeps scans under ~10 s.
   const models = [...new Set([GEMINI_MODEL, ...FALLBACK_MODELS])];
+  const [primary, ...rest] = models;
+  const hedge = rest[0];
   let lastError: unknown;
-  for (const model of models) {
+  const attempt = (m: string) => call(m, GEMINI_TIMEOUT_MS).catch((e) => { log(m, e); lastError = e; throw e; });
+  try {
+    return await new Promise((resolve, reject) => {
+      let pending = 1;
+      let hedged = false;
+      let done = false;
+      const settle = (p: Promise<unknown>) =>
+        p.then((v) => { done = true; resolve(v); }, () => { if (--pending === 0 && hedged) reject(lastError); else if (!hedged) startHedge(); });
+      const startHedge = () => {
+        if (done || hedged || !hedge) { if (!hedge) reject(lastError); return; }
+        hedged = true;
+        pending++;
+        settle(attempt(hedge));
+      };
+      settle(attempt(primary));
+      setTimeout(() => { if (!done) startHedge(); }, HEDGE_MS);
+    });
+  } catch {
+    const status = (lastError as { status?: number })?.status;
+    if (status === 400 || status === 403) throw lastError;
+  }
+  // Both fast paths failed: try the remaining models one by one.
+  for (const model of rest.slice(1)) {
     try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: [{ role: "user", parts: parts as never }],
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseJsonSchema: schema,
-          temperature: 0.2,
-          httpOptions: { timeout: GEMINI_TIMEOUT_MS },
-        },
-      });
-      const rawText = response.text?.trim();
-      if (!rawText) return null;
-      return JSON.parse(rawText);
+      return await call(model, GEMINI_TIMEOUT_MS);
     } catch (error) {
       lastError = error;
-      const status = (error as { status?: number })?.status;
-      console.warn(`Gemini ${model} failed (${status ?? "?"}):`, String((error as Error)?.message).slice(0, 200));
-      if (status === 400 || status === 403) break; // bad request / bad key: retrying won't help
+      log(model, error);
     }
   }
   throw lastError;
