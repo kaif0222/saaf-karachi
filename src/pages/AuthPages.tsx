@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { authErrorMessage, useAuth } from "../lib/auth";
@@ -78,7 +78,14 @@ function Divider() {
 function useAfterAuth() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  return () => navigate(params.get("next") || "/map", { replace: true });
+  const { user, profile } = useAuth();
+  const next = params.get("next") || "/map";
+  const [wanted, setWanted] = useState(false);
+  // Navigate once auth state has actually settled (works even if the page re-renders mid-login).
+  useEffect(() => {
+    if (wanted && user && profile) navigate(next, { replace: true });
+  }, [wanted, user, profile, next, navigate]);
+  return () => setWanted(true);
 }
 
 export function LoginPage() {

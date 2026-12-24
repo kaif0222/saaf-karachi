@@ -17,7 +17,9 @@ const ALLOWED_IMAGE_HOSTS = new Set([
   "storage.googleapis.com",
 ]);
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
-const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+// Give each model at most 25 s so a slow upstream never leaves the user waiting for minutes.
+const GEMINI_TIMEOUT_MS = 25_000;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 function getGeminiClient(): GoogleGenAI {
@@ -49,6 +51,7 @@ async function askGeminiJson(parts: unknown[], systemInstruction: string, schema
           responseMimeType: "application/json",
           responseJsonSchema: schema,
           temperature: 0.2,
+          httpOptions: { timeout: GEMINI_TIMEOUT_MS },
         },
       });
       const rawText = response.text?.trim();

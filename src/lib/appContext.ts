@@ -9,6 +9,7 @@ export interface AppData {
   volunteers: VolunteerEntry[];
   areas: AreaEntry[];
   drives: CleanupDrive[];
+  drivesReady: boolean;
   alert: CityAlert | null;
   userLoc: LatLng;
   hasGps: boolean;

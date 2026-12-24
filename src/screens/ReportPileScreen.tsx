@@ -40,7 +40,7 @@ export function ReportPileScreen({
 }: ReportPileScreenProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [photoUrl, setPhotoUrl] = useState(STITCH_IMAGES.gulshanPile);
+  const [photoUrl, setPhotoUrl] = useState("");
   const [size, setSize] = useState<PileSize>("Medium");
   const [note, setNote] = useState("");
   const [pos, setPos] = useState<LatLng>(userLocation);
@@ -82,6 +82,11 @@ export function ReportPileScreen({
 
   const handleSubmit = async () => {
     onClearError();
+    if (!photoUrl) {
+      onNotify("Add a photo of the pile first.", "error");
+      fileInputRef.current?.click();
+      return;
+    }
     await onSubmit({
       photoUrl,
       size,
@@ -107,6 +112,17 @@ export function ReportPileScreen({
         {/* Left Column: Photo + Draggable Map Preview */}
         <div className="lg:col-span-6 flex flex-col gap-4">
           <div className="relative rounded-2xl overflow-hidden border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)] bg-surface">
+            {!photoUrl ? (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full h-48 lg:h-64 flex flex-col items-center justify-center gap-2 border-2 border-dashed border-primary/40 rounded-2xl bg-primary-container/40 text-primary hover:bg-primary-container/70 transition-colors"
+              >
+                <Icon name="add_a_photo" className="text-[44px]" />
+                <span className="font-label font-bold text-label-lg">Take or upload a photo</span>
+                <span className="font-body text-body-md text-on-surface-variant">Gemini will check it and list the recyclables</span>
+              </button>
+            ) : (
             <SafeImage
               src={photoUrl}
               alt="Photo of roadside garbage pile in Karachi"
@@ -114,6 +130,7 @@ export function ReportPileScreen({
               fallbackLabel="Garbage pile photo"
               className="w-full h-48 lg:h-64 object-cover"
             />
+            )}
             <input
               ref={fileInputRef}
               type="file"
@@ -121,15 +138,16 @@ export function ReportPileScreen({
               capture="environment"
               onChange={handleFileChange}
               className="hidden"
+              data-testid="photo-input"
             />
-            <button
+            {photoUrl && <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface text-navy border border-outline-variant font-label font-semibold text-label-md shadow-md hover:bg-surface-variant transition-colors"
             >
               <Icon name="refresh" className="text-[18px]" />
               <span>Retake</span>
-            </button>
+            </button>}
           </div>
 
           <article className="bg-surface text-on-surface rounded-2xl overflow-hidden border border-outline-variant shadow-[0_4px_16px_rgba(20,33,90,0.06)] flex flex-col">

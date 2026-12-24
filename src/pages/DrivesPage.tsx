@@ -11,7 +11,7 @@ import { Avatar } from "../components/Avatar";
 
 /** Community clean-up drives: create, join, share. */
 export default function DrivesPage() {
-  const { drives, userLoc, notify, heat } = useApp();
+  const { drives, drivesReady, userLoc, notify, heat } = useApp();
   const { user, profile } = useAuth();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("Saturday morning clean-up");
@@ -57,7 +57,7 @@ export default function DrivesPage() {
           <p className="font-body text-body-lg text-on-surface-variant">Team up with neighbours. Morning drives beat the heat: safest window today {heat.bestCleanTime}.</p>
         </div>
         {user ? (
-          canCreate && (
+          (canCreate || !profile) && (
             <button type="button" onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-primary text-on-primary font-label font-semibold text-label-lg">
               <Icon name="add" className="text-[20px]" /> Organise a drive
             </button>
@@ -84,7 +84,11 @@ export default function DrivesPage() {
         </form>
       )}
 
-      {upcoming.length === 0 ? (
+      {!drivesReady ? (
+        <div className="grid md:grid-cols-2 gap-4">
+          {[0, 1].map((i) => <div key={i} className="h-56 rounded-3xl bg-surface-variant animate-pulse" />)}
+        </div>
+      ) : upcoming.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-outline-variant p-10 text-center">
           <Icon name="groups" className="text-[40px] text-on-surface-variant" />
           <p className="mt-2 font-title font-semibold text-title-lg text-navy">No drives yet</p>

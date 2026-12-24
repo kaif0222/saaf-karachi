@@ -59,6 +59,7 @@ export default function App() {
   const [rawVolunteers, setRawVolunteers] = useState<VolunteerEntry[]>(INITIAL_VOLUNTEERS);
   const [areas, setAreas] = useState<AreaEntry[]>(INITIAL_AREAS);
   const [drives, setDrives] = useState<CleanupDrive[]>([]);
+  const [drivesReady, setDrivesReady] = useState(false);
   const [alert, setAlert] = useState<CityAlert | null>(null);
 
   const { location: userLoc, isReal: hasGps } = useUserLocation();
@@ -83,7 +84,10 @@ export default function App() {
         if (d.coolingPoints) setRawPoints(d.coolingPoints);
         if (d.volunteers) setRawVolunteers(d.volunteers);
         if (d.areas) setAreas(d.areas);
-        if (d.drives) setDrives(d.drives);
+        if (d.drives) {
+          setDrives(d.drives);
+          setDrivesReady(true);
+        }
         if (d.alert !== undefined) setAlert(d.alert);
       },
       (e) => console.error("Firestore:", e)
@@ -355,7 +359,7 @@ export default function App() {
     window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\nLocation: ${mapLink}\nOpen: ${link}`)}`, "_blank", "noopener");
   };
 
-  const ctx: AppData = { piles, coolingPoints, volunteers, areas, drives, alert, userLoc, hasGps, heat, notify, claimRoute, share };
+  const ctx: AppData = { piles, coolingPoints, volunteers, areas, drives, drivesReady, alert, userLoc, hasGps, heat, notify, claimRoute, share };
 
   const pileCtx: PileCtx = {
     uid,
