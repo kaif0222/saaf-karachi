@@ -1,11 +1,47 @@
 rules_version = '2';
-// Hackathon rules: anyone signed in (anonymous is fine) can read and write.
-// Tighten before real launch.
+// Saaf Karachi security rules: anyone can read the map, only signed-in users write,
+// people edit only their own profile, and only officials change roles.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function rank(r) {
+      return r == 'mayor' ? 5 : r == 'town_chairman' ? 4 : r == 'uc_chairman' ? 3 : r == 'volunteer' ? 2 : 1;
+    }
+    function myRank() { return exists(/databases/$(database)/documents/users/$(request.auth.uid)) ? rank(me().role) : 0; }
+
+    match /users/{uid} {
       allow read: if true;
-      allow write: if request.auth != null;
+      // New users may only start as citizen or volunteer.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role in ['citizen', 'volunteer'];
+      // Own profile: anything except promoting yourself above volunteer.
+      allow update: if signedIn() && (
+        (request.auth.uid == uid && rank(request.resource.data.get('role', 'citizen')) <= 2
+           || request.auth.uid == uid && request.resource.data.get('role', '') == resource.data.get('role', ''))
+        // Officials appoint people below their own rank.
+        || myRank() >= 4 && rank(request.resource.data.role) < myRank()
+        // Clean-up counters are bumped by whoever completes a clean-up.
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cleanups', 'kgRemoved', 'reports'])
+      );
+    }
+
+    match /reports/{id} {
+      allow read: if true;
+      allow create: if signedIn();
+      // Reporter can't be changed after creation.
+      allow update: if signedIn() && request.resource.data.get('reporterUid', null) == resource.data.get('reporterUid', null);
+      allow delete: if signedIn() && myRank() >= 4;
+    }
+
+    match /points/{id} { allow read: if true; allow write: if signedIn(); }
+    match /drives/{id} { allow read: if true; allow write: if signedIn(); }
+    match /volunteers/{id} { allow read: if true; allow write: if signedIn(); }
+    match /areas/{id} { allow read: if true; allow write: if signedIn(); }
+    match /meta/{id} { allow read: if true; allow write: if signedIn(); }
+    match /config/{id} {
+      allow read: if true;
+      allow write: if signedIn() && myRank() == 5;
     }
   }
 }

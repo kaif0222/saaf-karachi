@@ -125,3 +125,9 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes slideUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.leaflet-container { font-family: var(--font-body); }

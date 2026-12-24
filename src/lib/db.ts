@@ -1,8 +1,13 @@
 import {
+  arrayRemove,
+  arrayUnion,
   collection,
   doc,
   getDoc,
+  getDocs,
   increment,
+  query,
+  where,
   onSnapshot,
   runTransaction,
   setDoc,
@@ -18,6 +23,8 @@ import {
   INITIAL_VOLUNTEERS,
 } from "../data/seedData";
 import type {
+  CityAlert,
+  CleanupDrive,
   AreaEntry,
   CleanupVerification,
   CoolingPoint,
@@ -66,6 +73,8 @@ export async function seedIfEmpty() {
 }
 
 export interface LiveData {
+  drives: CleanupDrive[];
+  alert: CityAlert | null;
   piles: WastePile[];
   coolingPoints: CoolingPoint[];
   volunteers: VolunteerEntry[];
@@ -92,6 +101,20 @@ export function subscribeAll(onChange: (partial: Partial<LiveData>) => void, onE
     onSnapshot(
       volunteers,
       (s) => onChange({ volunteers: s.docs.map((d) => ({ ...(d.data() as VolunteerEntry), id: d.id })) }),
+      onError
+    ),
+    onSnapshot(
+      collection(db, "drives"),
+      (s) => {
+        const list = s.docs.map((d) => ({ ...(d.data() as CleanupDrive), id: d.id }));
+        list.sort((a, b) => a.startsAt - b.startsAt);
+        onChange({ drives: list });
+      },
+      onError
+    ),
+    onSnapshot(
+      doc(db, "config", "alert"),
+      (s) => onChange({ alert: s.exists() ? (s.data() as CityAlert) : null }),
       onError
     ),
     onSnapshot(
@@ -177,6 +200,11 @@ export async function completePile(
     },
     { merge: true }
   );
+  batch.set(
+    doc(db, "users", volunteer.uid),
+    { cleanups: increment(1), kgRemoved: increment(pile.estimatedKg || 0) },
+    { merge: true }
+  );
   const areaMatch = INITIAL_AREAS.find(
     (a) =>
       pile.neighborhood.toLowerCase().includes(a.name.toLowerCase()) ||
@@ -193,4 +221,82 @@ export async function addCoolingPoint(point: Omit<CoolingPoint, "id">) {
 
 export async function setCoolingPointStatus(id: string, status: "Working" | "Empty") {
   await updateDoc(doc(points, id), { status, updatedAt: Date.now() });
+}
+
+/* ---------------- Community + chain of command ---------------- */
+
+/** "I see it too": confirms a report and raises its priority (one vote per person). */
+export async function toggleUpvote(pile: WastePile, uid: string) {
+  const r = doc(piles, pile.id);
+  const has = (pile.upvoters || []).includes(uid);
+  await updateDoc(r, {
+    upvoters: has ? arrayRemove(uid) : arrayUnion(uid),
+    upvotes: increment(has ? -1 : 1),
+  });
+}
+
+export async function escalatePile(pileId: string, level: "town" | "city", by: string, note?: string) {
+  await updateDoc(doc(piles, pileId), { escalation: clean({ level, by, at: Date.now(), note }) });
+}
+
+export async function dispatchTruck(pileId: string) {
+  await updateDoc(doc(piles, pileId), { truck: "dispatched" });
+}
+
+/** An official marks a municipal clean-up done (e.g. after a KMC truck cleared it). */
+export async function clearByMunicipality(pileId: string, by: string) {
+  await updateDoc(doc(piles, pileId), {
+    status: "cleaned",
+    pinLabel: "Cleaned",
+    truck: "cleared",
+    doneAt: Date.now(),
+    claimedBy: by,
+    escalation: null,
+    verification: { looksClean: true, confidence: 100, summary: "Cleared by municipal team", detail: `Confirmed by ${by}`, source: "official" },
+  });
+}
+
+export async function reviewCleanup(pileId: string, decision: "approved" | "reopened") {
+  if (decision === "approved") {
+    await updateDoc(doc(piles, pileId), { reviewed: "approved" });
+  } else {
+    await updateDoc(doc(piles, pileId), {
+      reviewed: "reopened",
+      status: "open",
+      pinLabel: "Reopened",
+      claimedBy: null,
+      claimedByUid: null,
+      claimedAt: null,
+      afterPhotoUrl: null,
+    });
+  }
+}
+
+export async function setCityAlert(alert: CityAlert) {
+  await setDoc(doc(db, "config", "alert"), alert);
+}
+
+export async function createDrive(d: Omit<CleanupDrive, "id">) {
+  await setDoc(doc(db, "drives", `drive-${Date.now()}`), clean(d));
+}
+
+export async function toggleJoinDrive(drive: CleanupDrive, uid: string, name: string) {
+  const joined = drive.attendees.includes(uid);
+  await updateDoc(doc(db, "drives", drive.id), {
+    attendees: joined ? arrayRemove(uid) : arrayUnion(uid),
+    attendeeNames: joined ? arrayRemove(name) : arrayUnion(name),
+  });
+}
+
+/** Appoint someone (found by email) to a role, scoped to a town / UC. */
+export async function appointByEmail(email: string, role: string, town?: string, uc?: string) {
+  const snap = await getDocs(query(collection(db, "users"), where("email", "==", email.trim().toLowerCase())));
+  if (snap.empty) throw new Error("No account with that email yet. Ask them to sign up first.");
+  const target = snap.docs[0];
+  await updateDoc(target.ref, clean({ role, town: town || null, uc: uc || null }) as Record<string, unknown>);
+  return (target.data() as { name?: string }).name || email;
+}
+
+export function subscribeUsers(onChange: (u: Record<string, unknown>[]) => void) {
+  return onSnapshot(collection(db, "users"), (s) => onChange(s.docs.map((d) => ({ ...d.data(), uid: d.id }))));
 }

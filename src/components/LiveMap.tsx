@@ -18,7 +18,7 @@ export interface MapMarker {
 
 interface LiveMapProps {
   center: LatLng;
-  markers: MapMarker[];
+  markers?: MapMarker[];
   user?: LatLng | null;
   zoom?: number;
   className?: string;
@@ -64,14 +64,14 @@ const DRAG_ICON = L.divIcon({
   iconSize: [0, 0],
 });
 
-const STREET_TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const STREET_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
 const SAT_TILES =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
 /** Real interactive map (OpenStreetMap / Esri satellite tiles via Leaflet — free, no API key). */
 export function LiveMap({
   center,
-  markers,
+  markers = [],
   user,
   zoom = 13,
   className = "",
@@ -120,7 +120,8 @@ export function LiveMap({
     tileRef.current?.remove();
     tileRef.current = L.tileLayer(satellite ? SAT_TILES : STREET_TILES, {
       maxZoom: 19,
-      attribution: satellite ? "Imagery © Esri" : "© OpenStreetMap",
+      attribution: satellite ? "Imagery © Esri" : "Tiles © Esri, HERE, OpenStreetMap",
+      subdomains: "abcd",
     }).addTo(map);
   }, [satellite]);
 

@@ -3,6 +3,7 @@ import type { CoolingPoint, WastePile } from "../types";
 import type { LatLng } from "../lib/geo";
 import type { HeatInfo } from "../lib/heat";
 import { planRoute, type RoutePlan } from "../lib/planner";
+import { walkingRoute } from "../lib/routing";
 import { Icon } from "./Icon";
 
 interface PlannerSheetProps {
@@ -33,15 +34,30 @@ export function PlannerSheet({ start, piles, points, heat, onClose, onPlan, onCl
     [start.lat, start.lng, piles, points, minutes, people, heat.feelsLike]
   );
 
+  const [street, setStreet] = useState<{ meters: number; minutes: number } | null>(null);
+
+  // Draw the straight plan at once, then swap in the real street route when it arrives.
   useEffect(() => {
+    let off = false;
+    setStreet(null);
     onPlan(plan.stops.length ? plan : null);
+    if (plan.stops.length) {
+      walkingRoute(plan.path).then((r) => {
+        if (off || !r) return;
+        setStreet({ meters: r.meters, minutes: r.minutes });
+        onPlan({ ...plan, path: r.path });
+      });
+    }
+    return () => {
+      off = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan]);
 
   const pileStops = plan.stops.filter((s) => s.kind === "pile");
 
   return (
-    <div className="bg-surface rounded-2xl border border-outline-variant shadow-[0_8px_28px_rgba(20,33,90,0.18)] p-4 flex flex-col gap-3 max-h-[70vh] overflow-y-auto">
+    <div className="bg-surface rounded-2xl border border-outline-variant shadow-[0_8px_28px_rgba(20,33,90,0.12)] p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Icon name="route" className="text-primary text-[22px]" />
@@ -118,7 +134,9 @@ export function PlannerSheet({ start, piles, points, heat, onClose, onPlan, onCl
       ) : (
         <>
           <p className="font-label font-semibold text-label-md text-navy">
-            {pileStops.length} pile{pileStops.length > 1 ? "s" : ""} · {plan.totalKm} km walk · about {plan.totalMin} min
+            {pileStops.length} pile{pileStops.length > 1 ? "s" : ""} · {street ? (street.meters / 1000).toFixed(1) : plan.totalKm} km on foot · about{" "}
+            {plan.totalMin + (street ? Math.max(0, street.minutes - Math.round((plan.totalKm * 1000) / 75)) : 0)} min total
+            {street && <span className="ml-1 text-primary">· street route</span>}
           </p>
           <ol className="flex flex-col gap-2">
             {plan.stops.map((s, i) => (

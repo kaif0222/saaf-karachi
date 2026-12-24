@@ -1,0 +1,176 @@
+import { Link } from "react-router-dom";
+import { Icon } from "../components/Icon";
+import { useApp } from "../lib/appContext";
+import { useAuth } from "../lib/auth";
+import { ROLE_FEATURES, ROLE_LABEL, type Role } from "../lib/roles";
+
+const STEPS = [
+  { icon: "add_a_photo", title: "Report", text: "Snap the pile. GPS pins it, Gemini spots recyclables and hazards in seconds." },
+  { icon: "volunteer_activism", title: "Claim & clean", text: "A volunteer claims it, cleans it, and uploads an after-photo. Gemini checks it's really clean." },
+  { icon: "verified", title: "Verified on the map", text: "The pin turns green for everyone, points go to the volunteer and their town." },
+];
+
+const FEATURES = [
+  { icon: "auto_awesome", title: "Gemini recycling scan", text: "Counts bottles, bags and cans, flags broken glass and medical waste." },
+  { icon: "fact_check", title: "Before/after proof", text: "AI compares photos and catches fake or wrong-place clean-ups." },
+  { icon: "route", title: "Clean-up route planner", text: "Best piles for your time and team, real street route, water stops, kit list." },
+  { icon: "thermostat", title: "Live heat warnings", text: "Feels-like temperature, safest hour to clean, nearest water and shade." },
+  { icon: "insights", title: "AI hotspot forecast", text: "Predicts where dumping will come back so towns act before it piles up." },
+  { icon: "account_balance", title: "Chain of command", text: "UC → Town → Mayor escalation, truck dispatch and city-wide alerts." },
+  { icon: "groups", title: "Clean-up drives", text: "Organise a Saturday drive, share it, see who's coming." },
+  { icon: "share", title: "WhatsApp ready", text: "One tap sends the pile with location to your mohalla group." },
+];
+
+const HIERARCHY: Role[] = ["mayor", "town_chairman", "uc_chairman", "volunteer", "citizen"];
+const ROLE_ICON: Record<Role, string> = {
+  mayor: "account_balance",
+  town_chairman: "location_city",
+  uc_chairman: "holiday_village",
+  volunteer: "volunteer_activism",
+  citizen: "person",
+};
+
+export function LandingPage() {
+  const { piles, volunteers, coolingPoints, heat } = useApp();
+  const { user } = useAuth();
+  const cleaned = piles.filter((p) => p.status === "cleaned");
+  const kg = cleaned.reduce((s, p) => s + (p.estimatedKg || 0), 0);
+  const open = piles.filter((p) => p.status === "open").length;
+
+  return (
+    <div className="flex flex-col">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#06331A] via-primary to-[#0B5E2C] text-white">
+        <div className="absolute inset-0 opacity-25 bg-[url('/seed/pile-karachi.jpg')] bg-cover bg-center mix-blend-luminosity" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#06331A] via-transparent to-transparent" aria-hidden="true" />
+        <div className="relative max-w-6xl mx-auto px-4 md:px-6 pt-14 pb-16 md:pt-24 md:pb-24 grid md:grid-cols-12 gap-10 items-center">
+          <div className="md:col-span-7">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur font-label font-semibold text-label-sm">
+              <span className="w-2 h-2 rounded-full bg-sun-yellow animate-pulse" /> Live in Karachi · {heat.loaded ? `feels like ${heat.feelsLike} °C now` : "loading weather"}
+            </span>
+            <h1 className="mt-4 font-display font-bold text-[2.4rem] leading-[1.1] md:text-[3.4rem] tracking-tight">
+              A cleaner, cooler Karachi, <span className="text-sun-yellow">one street at a time.</span>
+            </h1>
+            <p className="mt-4 text-[1.05rem] md:text-[1.15rem] text-white/85 max-w-xl">
+              Report garbage in seconds, rally volunteers to clean it with AI-verified proof, and stay safe in the heat with water and shade near you.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to={user ? "/report" : "/signup"} className="inline-flex items-center gap-2 min-h-[52px] px-6 rounded-2xl bg-sun-yellow text-navy font-label font-bold text-label-lg shadow-lg hover:brightness-105">
+                <Icon name="add_a_photo" className="text-[20px]" /> {user ? "Report a pile" : "Join free"}
+              </Link>
+              <Link to="/map" className="inline-flex items-center gap-2 min-h-[52px] px-6 rounded-2xl bg-white/10 border border-white/30 font-label font-semibold text-label-lg hover:bg-white/20">
+                <Icon name="map" className="text-[20px]" /> Open live map
+              </Link>
+            </div>
+          </div>
+          <div className="md:col-span-5 grid grid-cols-2 gap-3">
+            <Stat value={piles.length} label="Piles reported" icon="report" />
+            <Stat value={cleaned.length} label="Spots cleaned" icon="check_circle" />
+            <Stat value={`${kg} kg`} label="Waste removed" icon="scale" />
+            <Stat value={volunteers.length} label="Volunteers" icon="groups" />
+            <Stat value={open} label="Need help now" icon="priority_high" tone="red" />
+            <Stat value={coolingPoints.length} label="Water & shade points" icon="water_drop" tone="blue" />
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 w-full">
+        <SectionTitle kicker="How it works" title="From report to clean in three steps" />
+        <div className="mt-8 grid md:grid-cols-3 gap-4">
+          {STEPS.map((s, i) => (
+            <div key={s.title} className="relative rounded-3xl bg-surface border border-outline-variant p-6 shadow-[0_6px_24px_rgba(20,33,90,0.06)]">
+              <span className="absolute top-5 right-5 font-display font-bold text-[2.5rem] text-surface-variant leading-none">{i + 1}</span>
+              <div className="w-12 h-12 rounded-2xl bg-primary-container text-primary flex items-center justify-center mb-4">
+                <Icon name={s.icon} className="text-[26px]" />
+              </div>
+              <h3 className="font-headline font-semibold text-headline-md text-navy">{s.title}</h3>
+              <p className="mt-1.5 font-body text-body-lg text-on-surface-variant">{s.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="bg-surface border-y border-outline-variant">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 py-16">
+          <SectionTitle kicker="Features" title="Everything a city clean-up needs" />
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="rounded-2xl p-5 bg-background border border-outline-variant hover:border-primary/40 hover:-translate-y-0.5 transition">
+                <Icon name={f.icon} className="text-primary text-[26px]" />
+                <h3 className="mt-3 font-title font-semibold text-title-lg text-navy">{f.title}</h3>
+                <p className="mt-1 font-body text-body-md text-on-surface-variant">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Hierarchy */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 py-16 w-full">
+        <SectionTitle kicker="Built for Karachi's local government" title="Everyone has a role, from the Mayor to your mohalla" />
+        <p className="mt-2 font-body text-body-lg text-on-surface-variant max-w-2xl">
+          Karachi Metropolitan Corporation → 25 Towns → 246 Union Councils → volunteers and citizens. Problems flow up, help flows down.
+        </p>
+        <ol className="mt-8 grid gap-3">
+          {HIERARCHY.map((r, i) => (
+            <li key={r} className="rounded-2xl bg-surface border border-outline-variant p-5 grid md:grid-cols-12 gap-3 items-start" style={{ marginLeft: `${Math.min(i, 4) * 12}px` }}>
+              <div className="md:col-span-4 flex items-center gap-3">
+                <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${i < 3 ? "bg-navy text-on-navy" : "bg-primary-container text-primary"}`}>
+                  <Icon name={ROLE_ICON[r]} className="text-[24px]" />
+                </span>
+                <div>
+                  <p className="font-headline font-semibold text-title-lg text-navy">{ROLE_LABEL[r]}</p>
+                  <p className="font-label text-label-sm text-on-surface-variant">Level {5 - i}</p>
+                </div>
+              </div>
+              <ul className="md:col-span-8 flex flex-wrap gap-2">
+                {ROLE_FEATURES[r].map((f) => (
+                  <li key={f} className="px-3 py-1.5 rounded-full bg-surface-variant font-label text-label-md text-navy">{f}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* CTA */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 pb-20 w-full">
+        <div className="rounded-3xl bg-gradient-to-r from-navy to-[#22318A] text-white p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <h2 className="font-display font-bold text-[1.9rem] leading-tight">Your street is waiting.</h2>
+            <p className="mt-2 text-white/80 text-[1.05rem]">{open} piles need a volunteer right now.</p>
+          </div>
+          <div className="flex gap-3">
+            <Link to="/map" className="px-6 py-3.5 rounded-2xl bg-sun-yellow text-navy font-label font-bold text-label-lg">Find a pile</Link>
+            {!user && <Link to="/signup" className="px-6 py-3.5 rounded-2xl border border-white/40 font-label font-semibold text-label-lg">Create account</Link>}
+          </div>
+        </div>
+        <p className="mt-8 text-center font-label text-label-sm text-on-surface-variant">
+          Built for CodeStorm Karachi Hack Day 2026 · Gemini · Firebase · Google Cloud · OpenStreetMap · Open-Meteo
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function Stat({ value, label, icon, tone }: { value: number | string; label: string; icon: string; tone?: "red" | "blue" }) {
+  const c = tone === "red" ? "text-[#FF8A8C]" : tone === "blue" ? "text-[#8FD0FF]" : "text-sun-yellow";
+  return (
+    <div className="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-4">
+      <Icon name={icon} className={`${c} text-[22px]`} />
+      <p className="mt-1 font-display font-bold text-[1.7rem] leading-tight tabular-nums">{value}</p>
+      <p className="font-label text-label-sm text-white/75">{label}</p>
+    </div>
+  );
+}
+
+function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
+  return (
+    <div>
+      <p className="font-label font-bold text-label-md uppercase tracking-wider text-primary">{kicker}</p>
+      <h2 className="mt-1 font-display font-bold text-[1.8rem] md:text-[2.2rem] leading-tight text-navy">{title}</h2>
+    </div>
+  );
+}

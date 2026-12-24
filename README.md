@@ -24,14 +24,51 @@ Garbage piles up on Karachi's streets and extreme heat puts families at risk. Sa
 - **WhatsApp share** – rally your mohalla group with the pile's location and a direct claim link.
 - **Satellite view** toggle on the map.
 
+## Accounts and roles (Karachi's chain of command)
+
+Sign up with email + password or Google, or continue as a guest (a guest can upgrade later and keeps their points). Officials are appointed from inside the app.
+
+| Level | Role | What they can do |
+|---|---|---|
+| 5 | **Mayor of Karachi** | City dashboard (all 25 towns ranked), city-wide heat alert banner, resolve escalations, appoint Town Chairmen |
+| 4 | **Town Chairman** | Town dashboard with KPIs and union-council ranking, dispatch trucks, mark escalations cleared, escalate to the Mayor, appoint UC Chairmen |
+| 3 | **UC Chairman** | Union-council dashboard, approve or reopen flagged clean-ups, escalate big piles to the Town |
+| 2 | **Volunteer** | Claim clean-ups, mark done with Gemini check, plan routes, organise and join drives, add water and shade points |
+| 1 | **Citizen** | Report piles, confirm reports ("I see it too"), heat warning and nearby water/shade |
+
+### Demo logins (password `SaafKarachi2026`)
+`mayor@saafkarachi.app` · `town@saafkarachi.app` (New Karachi) · `uc@saafkarachi.app` (Nagan Chowrangi) · `volunteer@saafkarachi.app` · `citizen@saafkarachi.app`
+One-tap buttons are on the Log in page under "Demo accounts for judges".
+
+## Pages
+
+| URL | Page |
+|---|---|
+| `/` | Landing page with live city stats |
+| `/signup`, `/login` | Accounts (email, Google, guest, forgot password) |
+| `/map` | Live map, filters, satellite, AI hotspots, pile list |
+| `/report` → `/report/:id/result` | Photo + GPS report, Gemini scan result |
+| `/pile/:id` | Pile detail: claim, after-photo, Gemini verify, walking route, confirmations, official actions |
+| `/plan` | Clean-up route planner on real streets (OSRM) |
+| `/drives` | Community clean-up drives |
+| `/heat` | Heat warning, water and shade points |
+| `/leaderboard` | Volunteers and areas |
+| `/profile`, `/u/:uid` | Profiles with stats, badges, reports and clean-ups |
+| `/dashboard` | Role-scoped dashboard for UC, Town and Mayor |
+
+## Security
+- Gemini key stays on the server (`server.ts`); the browser never sees it.
+- `firestore.rules`: everyone can read the map; only signed-in users write; you can't promote yourself; only higher officials appoint lower ones; only the Mayor can broadcast city alerts.
+- Claims use Firestore transactions (no double claims) with 24-hour expiry.
+
 ## Tech stack
 | Layer | Tech |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4 (designed in Google Stitch, scaffolded in Google AI Studio) |
-| Maps | Leaflet + OpenStreetMap tiles, Esri World Imagery (satellite), Nominatim reverse geocoding |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7, installable PWA (designed in Google Stitch, scaffolded in Google AI Studio) |
+| Maps | Leaflet + Esri street tiles + OSRM walking routes + OpenStreetMap tiles, Esri World Imagery (satellite), Nominatim reverse geocoding |
 | Backend | Node.js + Express (`server.ts`) – keeps the Gemini key server-side |
 | Database | Cloud Firestore (real-time) |
-| Auth | Firebase Anonymous Auth (no sign-up needed) |
+| Auth | Firebase Auth: email/password, Google, guest (anonymous) with upgrade |
 | Photos | Cloud Storage for Firebase |
 | AI | Google Gemini 3.5 Flash via `@google/genai` (vision, JSON schema output) |
 | Weather | Open-Meteo API (current + hourly apparent temperature) |

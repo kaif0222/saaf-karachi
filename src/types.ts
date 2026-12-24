@@ -48,6 +48,14 @@ export interface WastePile {
   doneAt?: number;
   claimedByUid?: string;
   reporterUid?: string;
+  reporterName?: string;
+  town?: string;
+  uc?: string;
+  upvotes?: number;
+  upvoters?: string[];
+  escalation?: { level: "town" | "city"; by: string; at: number; note?: string } | null;
+  truck?: "dispatched" | "cleared" | null;
+  reviewed?: "approved" | "reopened" | null;
   pinLabel: string;
   title: string;
   neighborhood: string;
@@ -106,4 +114,27 @@ export interface AreaEntry {
   name: string;
   subtitle: string;
   cleanups: number;
+}
+
+
+export interface CleanupDrive {
+  id: string;
+  title: string;
+  town: string;
+  meetPoint: string;
+  lat: number;
+  lng: number;
+  startsAt: number;
+  organizer: string;
+  organizerUid: string;
+  attendees: string[];
+  attendeeNames: string[];
+}
+
+export interface CityAlert {
+  active: boolean;
+  message: string;
+  level: "heat" | "info";
+  by: string;
+  at: number;
 }

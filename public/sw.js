@@ -1,0 +1,20 @@
+// Minimal offline shell: cache the app on install, network-first for everything else.
+const CACHE = "saaf-v3";
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon.svg"])));
+  self.skipWaiting();
+});
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (e) => {
+  const { request } = e;
+  if (request.method !== "GET" || new URL(request.url).origin !== location.origin || request.url.includes("/api/")) return;
+  e.respondWith(
+    fetch(request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(request, copy));
+        return res;
+      })
+      .catch(() => caches.match(request).then((r) => r || caches.match("/")))
+  );
+});
