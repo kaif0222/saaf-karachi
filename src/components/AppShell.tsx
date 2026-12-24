@@ -158,24 +158,33 @@ export function AppShell({ children, fullBleedMobile = false, bare = false }: Ap
       </main>
 
       <nav aria-label="Mobile" className="lg:hidden fixed bottom-0 inset-x-0 z-[1000] bg-surface/95 backdrop-blur border-t border-outline-variant px-1 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] grid grid-cols-5">
-        {mobileTabs.map((tab) => (
-          <NavLink
-            key={tab.to}
-            to={tab.to}
-            className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 py-1 rounded-xl ${isActive ? "text-primary" : "text-on-surface-variant"}`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <span className={`px-4 py-0.5 rounded-full ${isActive ? "bg-primary-container" : ""}`}>
-                  <Icon name={tab.icon} filled={isActive} className="text-[22px]" />
-                </span>
-                <span className="font-label font-semibold text-[11px] leading-tight">{tab.label}</span>
-              </>
-            )}
-          </NavLink>
-        ))}
+        {mobileTabs.map((tab) =>
+          tab.to === "/report" ? (
+            <NavLink key={tab.to} to={tab.to} className="flex flex-col items-center gap-0.5" aria-label="Report a pile">
+              <span className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-[0_8px_24px_rgba(14,124,58,0.45)] ring-4 ring-surface active:scale-95 transition-transform">
+                <Icon name="add_a_photo" filled className="text-[26px]" />
+              </span>
+              <span className="font-label font-bold text-[11px] leading-tight text-primary">{tab.label}</span>
+            </NavLink>
+          ) : (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-0.5 py-1 rounded-xl ${isActive ? "text-primary" : "text-on-surface-variant"}`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span className={`px-4 py-0.5 rounded-full ${isActive ? "bg-primary-container" : ""}`}>
+                    <Icon name={tab.icon} filled={isActive} className="text-[22px]" />
+                  </span>
+                  <span className="font-label font-semibold text-[11px] leading-tight">{tab.label}</span>
+                </>
+              )}
+            </NavLink>
+          )
+        )}
       </nav>
     </div>
   );

@@ -68,7 +68,9 @@ UC escalates to Town ("needs a truck"), Town dispatches a truck or escalates to 
 
 ## 4. Security
 - **Gemini key never reaches the browser**; it lives in Cloud Run env vars.
-- **Server image fetch allowlist**: only Firebase Storage and bundled `/seed/*` photos; path traversal blocked; 8 MB body limit.
+- **Server image fetch allowlist**: only Firebase Storage and bundled `/seed/*` photos; redirects refused; downloads streamed with a 5 MB cap; 8 MB body limit; JPEG/PNG/WebP only.
+- **Gemini endpoints need auth**: Firebase ID tokens are verified server-side (RS256 against Google's certs, issuer/audience/expiry checked) and calls are rate-limited per user and per IP.
+- **Field-level Firestore rules**: each action (claim, complete, upvote, escalate, review, counters) may only change its own fields, so direct Firestore calls cannot rewrite other people's data. Storage rules limit uploads to the owner's folder, images only, 5 MB max.
 - **Firestore rules** (`firestore.rules`): public read; writes need sign-in; new users can only be citizen/volunteer; nobody can promote themselves; officials appoint strictly below their own rank; only the Mayor writes `config/alert`; a report's reporter can't be changed.
 - **Gemini resilience**: if the main model is busy (503/429/404) the server retries on fallback models automatically.
 
@@ -85,7 +87,7 @@ src/
   __tests__/           vitest unit tests
 ```
 
-Heavy pages (Dashboard, Plan, Profile, Drives, Impact) are lazy-loaded. The app installs as a PWA with an offline shell (`public/sw.js`).
+Heavy pages (Dashboard, Plan, Profile, Drives, Impact) are lazy-loaded, and React/Firebase/Leaflet ship as separate vendor chunks so repeat visits reuse the cache. Firestore listeners are bounded (latest 300 reports, top 100 volunteers) instead of streaming whole collections. The app installs as a PWA with an offline shell (`public/sw.js`).
 
 ## 6. Algorithms
 

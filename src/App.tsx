@@ -9,7 +9,6 @@ import {
   completePile,
   createPile,
   releaseClaim,
-  seedIfEmpty,
   subscribeAll,
   uploadPhoto,
 } from "./lib/db";
@@ -89,7 +88,6 @@ export default function App() {
 
   // Live data: Firestore is publicly readable, so visitors see the map before signing in.
   useEffect(() => {
-    seedIfEmpty().catch((e) => console.warn("Seed skipped:", e));
     return subscribeAll(
       (d) => {
         if (d.piles) setRawPiles(d.piles);
@@ -165,27 +163,45 @@ export default function App() {
 
   const myName = profile?.name || user?.displayName || "Volunteer";
 
+  /** Gemini endpoints require a Firebase ID token (server verifies it). */
+  const aiFetch = async (path: string, body: unknown) => {
+    const token = user ? await user.getIdToken() : "";
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+  };
+
   /* ------------------------------ Report ------------------------------ */
   const handleSubmitReport = async (draft: ReportDraft) => {
     setIsScanning(true);
     setScanError(null);
     try {
       const photo = await compressImage(draft.photoUrl);
-      const [resp, storedUrl] = await Promise.all([
-        fetch("/api/scan-pile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ image: photo, size: draft.size, area: draft.spotLabel, note: draft.note }),
-        }),
-        uploadPhoto(photo, "reports").catch(() => photo),
-      ]);
+      const resp = await aiFetch("/api/scan-pile", {
+        image: photo,
+        size: draft.size,
+        area: draft.spotLabel,
+        note: draft.note,
+      });
       const data = await resp.json();
       if (!resp.ok) {
         setScanError(data?.error || "Could not scan photo right now. Please try again.");
         return;
       }
+      // Upload only after Gemini accepts the photo, so rejected photos
+      // never become orphans in Storage. No data-URL fallback: a failed
+      // upload must not stuff a base64 photo into the Firestore document.
+      let storedUrl: string;
+      try {
+        storedUrl = await uploadPhoto(photo, "reports", uid!);
+      } catch {
+        setScanError("Photo could not be uploaded. Check your connection and try again.");
+        return;
+      }
       const newPile: WastePile = {
-        id: `pile-${Date.now()}`,
+        id: `pile-${crypto.randomUUID()}`,
         lat: draft.lat,
         lng: draft.lng,
         createdAt: Date.now(),
@@ -216,8 +232,13 @@ export default function App() {
         nearestWaterDist: "",
         nearestWaterName: "",
       };
+      try {
+        await createPile(newPile);
+      } catch {
+        setScanError("Report could not be saved. Check your connection and try again.");
+        return;
+      }
       setRawPiles((prev) => [newPile, ...prev]);
-      await createPile(newPile).catch(() => notify("Saved on this phone only: could not reach the database.", "error"));
       if (uid) {
         updateDoc(doc(db, "users", uid), { reports: increment(1) }).catch(() => {});
       }
@@ -308,14 +329,11 @@ export default function App() {
         }
       }
       const after = await compressImage(afterPhotoUrl);
-      const [resp, storedAfter] = await Promise.all([
-        fetch("/api/verify-cleanup", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ beforeImage: pile.photoUrl, afterImage: after, area: pile.title }),
-        }),
-        uploadPhoto(after, "after").catch(() => after),
-      ]);
+      const resp = await aiFetch("/api/verify-cleanup", {
+        beforeImage: pile.photoUrl,
+        afterImage: after,
+        area: pile.title,
+      });
       const data = await resp.json();
       if (!resp.ok) {
         setVerifyError(data?.error || "Could not verify clean-up photo right now.");
@@ -336,6 +354,13 @@ export default function App() {
         if (!ok) return;
         flagged = true;
       }
+      let storedAfter: string;
+      try {
+        storedAfter = await uploadPhoto(after, "after", uid!);
+      } catch {
+        setVerifyError("After-photo could not be uploaded. Check your connection and try again.");
+        return;
+      }
       await completePile(
         pile,
         storedAfter,
@@ -349,8 +374,12 @@ export default function App() {
         { uid: uid!, name: myName, area: pile.town || pile.neighborhood }
       );
     } catch (e) {
-      console.error(e);
-      setVerifyError("Network error while verifying clean-up photos. Please try again.");
+      if (e instanceof ClaimError) {
+        setVerifyError(e.message);
+      } else {
+        console.error(e);
+        setVerifyError("Network error while verifying clean-up photos. Please try again.");
+      }
     } finally {
       setIsVerifying(false);
     }

@@ -45,14 +45,15 @@ export function LandingPage() {
         <div className="absolute inset-0 opacity-25 bg-[url('/seed/pile-karachi.jpg')] bg-cover bg-center mix-blend-luminosity" aria-hidden="true" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#06331A] via-transparent to-transparent" aria-hidden="true" />
         <div className="relative max-w-6xl mx-auto px-4 md:px-6 pt-14 pb-16 md:pt-24 md:pb-24 grid md:grid-cols-12 gap-10 items-center">
-          <div className="md:col-span-7">
+          <div className="md:col-span-7 fade-up">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur font-label font-semibold text-label-sm">
               <span className="w-2 h-2 rounded-full bg-sun-yellow animate-pulse" /> Live in Karachi · {heat.loaded ? `feels like ${heat.feelsLike} °C now` : "loading weather"}
             </span>
             <h1 className="mt-4 font-display font-bold text-[2.4rem] leading-[1.1] md:text-[3.4rem] tracking-tight">
               A cleaner, cooler Karachi, <span className="text-sun-yellow">one street at a time.</span>
             </h1>
-            <p className="mt-4 text-[1.05rem] md:text-[1.15rem] text-white/85 max-w-xl">
+            <p className="mt-3 font-label font-semibold text-sun-yellow text-label-lg">Apni gali, apni zimmedari.</p>
+            <p className="mt-2 text-[1.05rem] md:text-[1.15rem] text-white/85 max-w-xl">
               Report garbage in seconds, rally volunteers to clean it with AI-verified proof, and stay safe in the heat with water and shade near you.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -64,7 +65,7 @@ export function LandingPage() {
               </Link>
             </div>
           </div>
-          <div className="md:col-span-5 grid grid-cols-2 gap-3">
+          <div className="md:col-span-5 grid grid-cols-2 gap-3 fade-up fade-up-1">
             <Stat value={piles.length} label="Piles reported" icon="report" />
             <Stat value={cleaned.length} label="Spots cleaned" icon="check_circle" />
             <Stat value={`${kg} kg`} label="Waste removed" icon="scale" />
@@ -80,7 +81,7 @@ export function LandingPage() {
         <SectionTitle kicker="How it works" title="From report to clean in three steps" />
         <div className="mt-8 grid md:grid-cols-3 gap-4">
           {STEPS.map((s, i) => (
-            <div key={s.title} className="relative rounded-3xl bg-surface border border-outline-variant p-6 shadow-[0_6px_24px_rgba(20,33,90,0.06)]">
+            <div key={s.title} className="card-lift relative rounded-3xl bg-surface border border-outline-variant p-6 shadow-[0_6px_24px_rgba(20,33,90,0.06)]">
               <span className="absolute top-5 right-5 font-display font-bold text-[2.5rem] text-surface-variant leading-none">{i + 1}</span>
               <div className="w-12 h-12 rounded-2xl bg-primary-container text-primary flex items-center justify-center mb-4">
                 <Icon name={s.icon} className="text-[26px]" />
@@ -92,13 +93,34 @@ export function LandingPage() {
         </div>
       </section>
 
+      {/* Before / after proof */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 pb-16 w-full">
+        <div className="grid md:grid-cols-2 gap-4">
+          <figure className="relative overflow-hidden rounded-3xl border border-outline-variant shadow-[0_6px_24px_rgba(20,33,90,0.08)]">
+            <img src="/seed/pile-street.jpg" alt="A garbage pile on a Karachi street before clean-up" className="h-64 md:h-80 w-full object-cover" loading="lazy" />
+            <figcaption className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-open-red-dark px-3 py-1 font-label font-bold text-label-md text-white">
+              <Icon name="report" className="text-[16px]" /> Before - reported
+            </figcaption>
+          </figure>
+          <figure className="relative overflow-hidden rounded-3xl border border-outline-variant shadow-[0_6px_24px_rgba(20,33,90,0.08)]">
+            <img src="/seed/pile-street-cleaned.jpg" alt="The same street after a verified clean-up" className="h-64 md:h-80 w-full object-cover" loading="lazy" />
+            <figcaption className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 font-label font-bold text-label-md text-white">
+              <Icon name="verified" className="text-[16px]" /> After - Gemini verified
+            </figcaption>
+          </figure>
+        </div>
+        <p className="mt-3 text-center font-body text-body-md text-on-surface-variant">
+          Every clean-up needs an after-photo. Gemini compares it with the report photo before the pin turns green.
+        </p>
+      </section>
+
       {/* Features */}
       <section className="bg-surface border-y border-outline-variant">
         <div className="max-w-6xl mx-auto px-4 md:px-6 py-16">
           <SectionTitle kicker="Features" title="Everything a city clean-up needs" />
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-2xl p-5 bg-background border border-outline-variant hover:border-primary/40 hover:-translate-y-0.5 transition">
+              <div key={f.title} className="card-lift rounded-2xl p-5 bg-background border border-outline-variant hover:border-primary/40">
                 <Icon name={f.icon} className="text-primary text-[26px]" />
                 <h3 className="mt-3 font-title font-semibold text-title-lg text-navy">{f.title}</h3>
                 <p className="mt-1 font-body text-body-md text-on-surface-variant">{f.text}</p>

@@ -143,11 +143,39 @@ export function HomeMapScreen({
                     <span className={`w-2.5 h-2.5 rounded-full ${opt.dotClass}`} aria-hidden="true" />
                   )}
                   <span>{opt.label}</span>
+                  <span className={`rounded-full px-1.5 text-[11px] font-bold tabular-nums ${active ? "bg-white/20" : "bg-surface-variant"}`}>
+                    {opt.id === "all" ? piles.length : opt.id === "open" ? openCount : opt.id === "claimed" ? claimedCount : cleanedCount}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
+
+        {visiblePiles.length === 0 && (
+          <div className="absolute inset-x-4 top-1/3 z-[500] mx-auto max-w-sm rounded-3xl bg-surface/95 backdrop-blur border border-outline-variant p-5 text-center shadow-[0_10px_32px_rgba(20,33,90,0.16)]">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-container text-primary">
+              <Icon name="eco" className="text-[26px]" />
+            </div>
+            <p className="font-headline font-semibold text-title-lg text-navy">
+              {piles.length === 0 ? "No piles reported yet" : "Nothing under this filter"}
+            </p>
+            <p className="mt-1 font-body text-body-md text-on-surface-variant">
+              {piles.length === 0
+                ? "See garbage on your street? Be the first to pin it."
+                : "Try the All filter to see every spot."}
+            </p>
+            {piles.length === 0 && (
+              <button
+                type="button"
+                onClick={onOpenReport}
+                className="mt-4 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-5 font-label font-bold text-label-md text-on-primary"
+              >
+                <Icon name="add_a_photo" className="text-[20px]" /> Report the first pile
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Map tools (right side) */}
         <div className="absolute right-3 top-[124px] md:top-[132px] z-[500] flex flex-col gap-2">

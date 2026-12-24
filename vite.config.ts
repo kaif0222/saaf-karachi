@@ -39,6 +39,21 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      // Split heavy vendors so repeat visits reuse cached chunks and the
+      // first download on mobile data is smaller.
+      rollupOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: "vendor-react", test: /node_modules\/(react|react-dom|react-router-dom|scheduler)\// },
+              { name: "vendor-firebase", test: /node_modules\/@firebase\// },
+              { name: "vendor-map", test: /node_modules\/leaflet\// },
+            ],
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

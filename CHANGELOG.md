@@ -1,5 +1,11 @@
 # Changelog
 
+## v4 – 25 Dec 2026
+- Security hardening: field-level Firestore rules, storage rules + firebase.json, Firebase ID-token verification and rate limiting on Gemini endpoints, input sanitising and output clamping, bounded Firestore listeners
+- Clean-up completion and upvotes are now transactions (no double points, no count drift); photos upload only after Gemini accepts them
+- UI polish: before/after proof strip and Urdu tagline on the landing page, raised Report action in mobile navigation, counts on map filter chips, empty states, focus rings and reduced-motion support
+- TypeScript strict mode on, vendor code-splitting (main bundle 1.16 MB -> 174 KB), service-worker cache cleanup
+
 ## v3 – 25 Dec 2026
 - Accounts (email, Google, guest), separate pages with real URLs
 - Chain of command: Mayor, Town Chairman, UC Chairman, Volunteer, Citizen with scoped dashboards

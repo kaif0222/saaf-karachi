@@ -6,22 +6,18 @@ import {
   getDoc,
   getDocs,
   increment,
+  limit,
+  orderBy,
   query,
   where,
   onSnapshot,
   runTransaction,
   setDoc,
   updateDoc,
-  writeBatch,
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadString } from "firebase/storage";
 import { db, storage } from "./firebase";
-import {
-  INITIAL_AREAS,
-  INITIAL_COOLING_POINTS,
-  INITIAL_PILES,
-  INITIAL_VOLUNTEERS,
-} from "../data/seedData";
+import { INITIAL_AREAS } from "../data/seedData";
 import type {
   CityAlert,
   CleanupDrive,
@@ -45,33 +41,6 @@ function clean<T extends object>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
-/** Fills an empty project with Karachi demo data once, so the map is never blank. */
-export async function seedIfEmpty() {
-  const marker = doc(db, "meta", "seed");
-  const snap = await getDoc(marker);
-  if (snap.exists()) return;
-
-  const now = Date.now();
-  const batch = writeBatch(db);
-  INITIAL_PILES.forEach((p, i) => {
-    const createdAt = now - (2 + i) * 3600_000;
-    batch.set(
-      doc(piles, p.id),
-      clean({
-        ...p,
-        createdAt,
-        claimedAt: p.status !== "open" ? now - 45 * 60_000 : undefined,
-        doneAt: p.status === "cleaned" ? now - 20 * 3600_000 : undefined,
-      })
-    );
-  });
-  INITIAL_COOLING_POINTS.forEach((c) => batch.set(doc(points, c.id), clean({ ...c, updatedAt: now })));
-  INITIAL_VOLUNTEERS.forEach((v) => batch.set(doc(volunteers, v.id), clean(v)));
-  INITIAL_AREAS.forEach((a) => batch.set(doc(areas, a.id), clean(a)));
-  batch.set(marker, { seededAt: now });
-  await batch.commit();
-}
-
 export interface LiveData {
   drives: CleanupDrive[];
   alert: CityAlert | null;
@@ -85,7 +54,7 @@ export interface LiveData {
 export function subscribeAll(onChange: (partial: Partial<LiveData>) => void, onError: (e: Error) => void) {
   const unsubs = [
     onSnapshot(
-      piles,
+      query(piles, orderBy("createdAt", "desc"), limit(300)),
       (s) => {
         const list = s.docs.map((d) => ({ ...(d.data() as WastePile), id: d.id }));
         list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -94,17 +63,17 @@ export function subscribeAll(onChange: (partial: Partial<LiveData>) => void, onE
       onError
     ),
     onSnapshot(
-      points,
+      query(points, limit(500)),
       (s) => onChange({ coolingPoints: s.docs.map((d) => ({ ...(d.data() as CoolingPoint), id: d.id })) }),
       onError
     ),
     onSnapshot(
-      volunteers,
+      query(volunteers, orderBy("cleanups", "desc"), limit(100)),
       (s) => onChange({ volunteers: s.docs.map((d) => ({ ...(d.data() as VolunteerEntry), id: d.id })) }),
       onError
     ),
     onSnapshot(
-      collection(db, "drives"),
+      query(collection(db, "drives"), orderBy("startsAt", "asc"), limit(100)),
       (s) => {
         const list = s.docs.map((d) => ({ ...(d.data() as CleanupDrive), id: d.id }));
         list.sort((a, b) => a.startsAt - b.startsAt);
@@ -118,7 +87,7 @@ export function subscribeAll(onChange: (partial: Partial<LiveData>) => void, onE
       onError
     ),
     onSnapshot(
-      areas,
+      query(areas, limit(100)),
       (s) => onChange({ areas: s.docs.map((d) => ({ ...(d.data() as AreaEntry), id: d.id })) }),
       onError
     ),
@@ -127,9 +96,9 @@ export function subscribeAll(onChange: (partial: Partial<LiveData>) => void, onE
 }
 
 /** Uploads a data-URL photo to Cloud Storage and returns its public download URL. */
-export async function uploadPhoto(dataUrl: string, folder: string): Promise<string> {
+export async function uploadPhoto(dataUrl: string, folder: string, uid: string): Promise<string> {
   if (!dataUrl.startsWith("data:")) return dataUrl; // already a URL (seed/demo photo)
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const path = `${folder}/${uid}/${Date.now()}-${crypto.randomUUID()}.jpg`;
   const r = ref(storage, path);
   await uploadString(r, dataUrl, "data_url");
   return getDownloadURL(r);
@@ -179,39 +148,49 @@ export async function completePile(
   verification: CleanupVerification,
   volunteer: { uid: string; name: string; area: string }
 ) {
-  const batch = writeBatch(db);
-  batch.update(doc(piles, pile.id), clean({
-    status: "cleaned",
-    pinLabel: "Cleaned",
-    afterPhotoUrl,
-    doneAt: Date.now(),
-    claimedBy: pile.claimedBy || volunteer.name,
-    claimedByUid: pile.claimedByUid || volunteer.uid,
-    verification,
-  }));
-  batch.set(
-    doc(volunteers, volunteer.uid),
-    {
-      uid: volunteer.uid,
-      name: volunteer.name,
-      shortName: volunteer.name,
-      area: volunteer.area,
-      cleanups: increment(1),
-    },
-    { merge: true }
-  );
-  batch.set(
-    doc(db, "users", volunteer.uid),
-    { cleanups: increment(1), kgRemoved: increment(pile.estimatedKg || 0) },
-    { merge: true }
-  );
   const areaMatch = INITIAL_AREAS.find(
     (a) =>
       pile.neighborhood.toLowerCase().includes(a.name.toLowerCase()) ||
       pile.title.toLowerCase().includes(a.name.toLowerCase())
   );
-  if (areaMatch) batch.update(doc(areas, areaMatch.id), { cleanups: increment(1) });
-  await batch.commit();
+  await runTransaction(db, async (tx) => {
+    const pileRef = doc(piles, pile.id);
+    const snap = await tx.get(pileRef);
+    if (!snap.exists()) throw new ClaimError("This pile no longer exists.");
+    const current = snap.data() as WastePile;
+    if (current.status === "cleaned") throw new ClaimError("This spot is already cleaned.");
+    if (current.claimedByUid && current.claimedByUid !== volunteer.uid) {
+      throw new ClaimError(`Claimed by ${current.claimedBy || "another volunteer"} - only they can mark it done.`);
+    }
+    const areaRef = areaMatch ? doc(areas, areaMatch.id) : null;
+    const areaSnap = areaRef ? await tx.get(areaRef) : null;
+    tx.update(pileRef, clean({
+      status: "cleaned",
+      pinLabel: "Cleaned",
+      afterPhotoUrl,
+      doneAt: Date.now(),
+      claimedBy: current.claimedBy || volunteer.name,
+      claimedByUid: volunteer.uid,
+      verification,
+    }));
+    tx.set(
+      doc(volunteers, volunteer.uid),
+      {
+        uid: volunteer.uid,
+        name: volunteer.name,
+        shortName: volunteer.name,
+        area: volunteer.area,
+        cleanups: increment(1),
+      },
+      { merge: true }
+    );
+    tx.set(
+      doc(db, "users", volunteer.uid),
+      { cleanups: increment(1), kgRemoved: increment(current.estimatedKg || 0) },
+      { merge: true }
+    );
+    if (areaRef && areaSnap?.exists()) tx.update(areaRef, { cleanups: increment(1) });
+  });
 }
 
 export async function addCoolingPoint(point: Omit<CoolingPoint, "id">) {
@@ -228,10 +207,15 @@ export async function setCoolingPointStatus(id: string, status: "Working" | "Emp
 /** "I see it too": confirms a report and raises its priority (one vote per person). */
 export async function toggleUpvote(pile: WastePile, uid: string) {
   const r = doc(piles, pile.id);
-  const has = (pile.upvoters || []).includes(uid);
-  await updateDoc(r, {
-    upvoters: has ? arrayRemove(uid) : arrayUnion(uid),
-    upvotes: increment(has ? -1 : 1),
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(r);
+    if (!snap.exists()) return;
+    const current = snap.data() as WastePile;
+    const has = (current.upvoters || []).includes(uid);
+    tx.update(r, {
+      upvoters: has ? arrayRemove(uid) : arrayUnion(uid),
+      upvotes: increment(has ? -1 : 1),
+    });
   });
 }
 

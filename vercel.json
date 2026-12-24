@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","rewrites":[{"destination":"https://saaf-karachi-218471525481.asia-south1.run.app/api/:path*","source":"/api/:path*"},{"destination":"/index.html","source":"/(.*)"}]}

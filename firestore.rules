@@ -1,47 +1,197 @@
 rules_version = '2';
-// Saaf Karachi security rules: anyone can read the map, only signed-in users write,
-// people edit only their own profile, and only officials change roles.
+// Saaf Karachi security rules.
+// Principle: the UI hides buttons, but these rules are the real security.
+// Every write is limited to the exact fields that action is allowed to change,
+// so a signed-in user cannot rewrite someone else's report, claim, counters
+// or leaderboard entry by calling Firestore directly.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function uid() { return request.auth.uid; }
+    function myDoc() { return get(/databases/$(database)/documents/users/$(uid())).data; }
     function rank(r) {
-      return r == 'mayor' ? 5 : r == 'town_chairman' ? 4 : r == 'uc_chairman' ? 3 : r == 'volunteer' ? 2 : 1;
+      return r == 'mayor' ? 5
+        : r == 'town_chairman' ? 4
+        : r == 'uc_chairman' ? 3
+        : r == 'volunteer' ? 2
+        : 1;
     }
-    function myRank() { return exists(/databases/$(database)/documents/users/$(request.auth.uid)) ? rank(me().role) : 0; }
+    function myRank() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(uid()))
+        ? rank(myDoc().get('role', 'citizen'))
+        : 0;
+    }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function validLatLng(d) {
+      return d.lat is number && d.lat >= -90 && d.lat <= 90
+        && d.lng is number && d.lng >= -180 && d.lng <= 180;
+    }
 
-    match /users/{uid} {
-      allow read: if true;
-      // New users may only start as citizen or volunteer.
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.role in ['citizen', 'volunteer'];
-      // Own profile: anything except promoting yourself above volunteer.
+    /* ---------------- Users & roles ---------------- */
+    match /users/{userId} {
+      // Single public profiles are readable (leaderboard / profile pages),
+      // but listing every user (with emails) is for appointing officials only.
+      allow get: if true;
+      allow list: if myRank() >= 4;
+
+      allow create: if signedIn() && uid() == userId
+        && request.resource.data.role in ['citizen', 'volunteer']
+        && request.resource.data.get('cleanups', 0) == 0
+        && request.resource.data.get('kgRemoved', 0) == 0
+        && request.resource.data.get('reports', 0) == 0
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80;
+
       allow update: if signedIn() && (
-        (request.auth.uid == uid && rank(request.resource.data.get('role', 'citizen')) <= 2
-           || request.auth.uid == uid && request.resource.data.get('role', '') == resource.data.get('role', ''))
-        // Officials appoint people below their own rank.
-        || myRank() >= 4 && rank(request.resource.data.role) < myRank()
-        // Clean-up counters are bumped by whoever completes a clean-up.
-        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cleanups', 'kgRemoved', 'reports'])
+        (uid() == userId
+          && changedOnly(['name', 'town', 'uc', 'area', 'isGuest', 'email', 'role'])
+          && (request.resource.data.get('role', 'citizen') == resource.data.get('role', 'citizen')
+              || (rank(resource.data.get('role', 'citizen')) <= 2
+                  && rank(request.resource.data.get('role', 'citizen')) <= 2)))
+        || (myRank() >= 4
+          && rank(resource.data.get('role', 'citizen')) < myRank()
+          && rank(request.resource.data.get('role', 'citizen')) < myRank()
+          && changedOnly(['role', 'town', 'uc']))
+        || (changedOnly(['cleanups', 'kgRemoved', 'reports'])
+          && request.resource.data.get('cleanups', 0) >= resource.data.get('cleanups', 0)
+          && request.resource.data.get('cleanups', 0) <= resource.data.get('cleanups', 0) + 1
+          && request.resource.data.get('reports', 0) >= resource.data.get('reports', 0)
+          && request.resource.data.get('reports', 0) <= resource.data.get('reports', 0) + 1
+          && request.resource.data.get('kgRemoved', 0) >= resource.data.get('kgRemoved', 0)
+          && request.resource.data.get('kgRemoved', 0) <= resource.data.get('kgRemoved', 0) + 1000)
       );
+      allow delete: if myRank() == 5;
     }
 
+    /* ---------------- Garbage reports ---------------- */
     match /reports/{id} {
       allow read: if true;
-      allow create: if signedIn();
-      // Reporter can't be changed after creation.
-      allow update: if signedIn() && request.resource.data.get('reporterUid', null) == resource.data.get('reporterUid', null);
-      allow delete: if signedIn() && myRank() >= 4;
+
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == uid()
+        && request.resource.data.status == 'open'
+        && request.resource.data.get('upvotes', 0) == 0
+        && request.resource.data.get('claimedByUid', null) == null
+        && validLatLng(request.resource.data)
+        && request.resource.data.priorityScore is number
+        && request.resource.data.priorityScore >= 1
+        && request.resource.data.priorityScore <= 10
+        && request.resource.data.estimatedKg is number
+        && request.resource.data.estimatedKg >= 0
+        && request.resource.data.estimatedKg <= 10000
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.photoUrl is string
+        && request.resource.data.photoUrl.size() <= 2048;
+
+      allow update: if signedIn() && (
+        (changedOnly(['status', 'pinLabel', 'claimedBy', 'claimedByUid', 'claimedAt'])
+          && request.resource.data.status == 'claimed'
+          && request.resource.data.claimedByUid == uid()
+          && (resource.data.status == 'open'
+              || (resource.data.status == 'claimed'
+                  && (resource.data.get('claimedByUid', null) == uid()
+                      || resource.data.get('claimedAt', 0) < request.time.toMillis() - 86400000))))
+        || (changedOnly(['status', 'pinLabel', 'claimedBy', 'claimedByUid', 'claimedAt'])
+          && resource.data.get('claimedByUid', null) == uid()
+          && request.resource.data.status == 'open'
+          && request.resource.data.claimedByUid == null)
+        || (changedOnly(['status', 'pinLabel', 'afterPhotoUrl', 'doneAt', 'claimedBy', 'claimedByUid', 'verification'])
+          && resource.data.status != 'cleaned'
+          && request.resource.data.status == 'cleaned'
+          && request.resource.data.claimedByUid == uid()
+          && (resource.data.get('claimedByUid', null) == null
+              || resource.data.get('claimedByUid', null) == uid())
+          && request.resource.data.afterPhotoUrl is string
+          && request.resource.data.afterPhotoUrl.size() <= 2048)
+        || (changedOnly(['upvotes', 'upvoters'])
+          && ((uid() in request.resource.data.get('upvoters', [])
+                && !(uid() in resource.data.get('upvoters', []))
+                && request.resource.data.upvotes == resource.data.get('upvotes', 0) + 1)
+              || (!(uid() in request.resource.data.get('upvoters', []))
+                && uid() in resource.data.get('upvoters', [])
+                && request.resource.data.upvotes == resource.data.get('upvotes', 0) - 1)))
+        || (changedOnly(['escalation'])
+          && ((myRank() >= 3 && request.resource.data.escalation.level == 'town')
+              || (myRank() >= 4 && request.resource.data.escalation.level == 'city')))
+        || (myRank() >= 4 && changedOnly(['truck'])
+          && request.resource.data.truck == 'dispatched')
+        || (myRank() >= 4
+          && changedOnly(['status', 'pinLabel', 'truck', 'doneAt', 'claimedBy', 'escalation', 'verification'])
+          && request.resource.data.status == 'cleaned'
+          && request.resource.data.truck == 'cleared')
+        || (myRank() >= 3 && changedOnly(['reviewed']))
+        || (myRank() >= 3
+          && changedOnly(['reviewed', 'status', 'pinLabel', 'claimedBy', 'claimedByUid', 'claimedAt', 'afterPhotoUrl'])
+          && request.resource.data.status == 'open')
+      );
+
+      allow delete: if myRank() >= 4;
     }
 
-    match /points/{id} { allow read: if true; allow write: if signedIn(); }
-    match /drives/{id} { allow read: if true; allow write: if signedIn(); }
-    match /volunteers/{id} { allow read: if true; allow write: if signedIn(); }
-    match /areas/{id} { allow read: if true; allow write: if signedIn(); }
-    match /meta/{id} { allow read: if true; allow write: if signedIn(); }
+    /* ---------------- Water & shade points ---------------- */
+    match /points/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.type in ['water', 'shade']
+        && validLatLng(request.resource.data)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 120;
+      allow update: if signedIn()
+        && changedOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['Working', 'Empty'];
+      allow delete: if myRank() >= 3;
+    }
+
+    /* ---------------- Clean-up drives ---------------- */
+    match /drives/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.organizerUid == uid()
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120;
+      allow update: if signedIn() && (
+        (changedOnly(['attendees', 'attendeeNames'])
+          && ((uid() in request.resource.data.get('attendees', [])
+                && !(uid() in resource.data.get('attendees', [])))
+              || (!(uid() in request.resource.data.get('attendees', []))
+                && uid() in resource.data.get('attendees', []))))
+        || resource.data.organizerUid == uid()
+      );
+      allow delete: if signedIn() && (resource.data.organizerUid == uid() || myRank() >= 4);
+    }
+
+    /* ---------------- Leaderboard & areas ---------------- */
+    match /volunteers/{id} {
+      allow read: if true;
+      allow create: if signedIn() && uid() == id
+        && request.resource.data.get('cleanups', 0) <= 1;
+      allow update: if signedIn() && uid() == id
+        && changedOnly(['uid', 'name', 'shortName', 'area', 'cleanups', 'avatarUrl'])
+        && request.resource.data.get('cleanups', 0) >= resource.data.get('cleanups', 0)
+        && request.resource.data.get('cleanups', 0) <= resource.data.get('cleanups', 0) + 1;
+      allow delete: if myRank() == 5;
+    }
+
+    match /areas/{id} {
+      allow read: if true;
+      allow create, delete: if myRank() == 5;
+      allow update: if signedIn()
+        && changedOnly(['cleanups'])
+        && request.resource.data.cleanups == resource.data.get('cleanups', 0) + 1;
+    }
+
+    /* ---------------- City alert & meta ---------------- */
     match /config/{id} {
       allow read: if true;
-      allow write: if signedIn() && myRank() == 5;
+      allow write: if myRank() == 5;
+    }
+    match /meta/{id} {
+      allow read: if true;
+      allow write: if myRank() == 5;
     }
   }
 }

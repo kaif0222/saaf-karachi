@@ -4,7 +4,7 @@
 
 Garbage piles up on Karachi's streets and extreme heat puts families at risk. Saaf Karachi lets anyone report a garbage pile in seconds, lets volunteers claim and finish clean-ups with photo proof, and warns people about dangerous heat while pointing them to the nearest water and shade.
 
-**Live demo:** [Saaf karachi](https://saaf-karachi123.vercel.app/) (Google Cloud Run, asia-south1)
+**Live demo:** [Saaf Karachi](https://saaf-karachi123.vercel.app/) (Vercel frontend; Gemini API proxied to Google Cloud Run, asia-south1 - see `vercel.json`). Direct Cloud Run URL: https://saaf-karachi-218471525481.asia-south1.run.app
 
 ## Features
 
@@ -60,13 +60,17 @@ One-tap buttons are on the Log in page under "Demo accounts for judges".
 
 ## Security
 - Gemini key stays on the server (`server.ts`); the browser never sees it.
-- `firestore.rules`: everyone can read the map; only signed-in users write; you can't promote yourself; only higher officials appoint lower ones; only the Mayor can broadcast city alerts.
-- Claims use Firestore transactions (no double claims) with 24-hour expiry.
+- Gemini endpoints require a Firebase ID token (verified server-side against Google's signing certs) and are rate-limited per user and per IP, so the quota cannot be burned by strangers.
+- `firestore.rules`: public read for the map; every write is limited to the exact fields that action may change (claim, release, complete, upvote, escalate, review), counters only move by bounded increments, nobody can promote themselves, officials appoint strictly below their rank, only the Mayor broadcasts city alerts, and listing all users (emails) is officials-only.
+- `storage.rules`: photos are public to read, but only the signed-in owner can upload into their own folder, images only, 5 MB max.
+- Claims and clean-up completion use Firestore transactions (no double claims, no double points) with 24-hour claim expiry.
+- Deploy the rules after any change: `firebase deploy --only firestore:rules,storage` (config in `firebase.json`).
+- Demo accounts above are for hackathon judges. Rotate or disable them before any real public launch - the Mayor demo account can broadcast alerts and delete reports.
 
 ## Architecture
 Full diagrams, data flows, data model and security model: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-Quality: TypeScript strict type check, 18 unit tests (vitest) and a GitHub Actions CI on every push.
+Quality: TypeScript strict mode type check, 18 unit tests (vitest), `npm run check` (typecheck + tests + production build) and a GitHub Actions CI on every push.
 
 ## Tech stack
 | Layer | Tech |
@@ -115,8 +119,7 @@ gcloud run deploy saaf-karachi --source . --region asia-south1 \
 ## Team
 | Member | Contribution |
 |---|---|
-| Muhammad Kaif | _fill in_ |
-| _Teammate_ | _fill in_ |
+| Muhammad Kaif | Product, full-stack build, Gemini integration, deployment |
 
 ---
 Seed data (demo piles and cooling points) uses approximate Karachi locations. Demo photos in `public/seed` are from Wikimedia Commons; `pile-street-cleaned.jpg` is an AI-edited "after" photo for testing the clean-up check.

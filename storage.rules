@@ -1,0 +1,33 @@
+rules_version = '2';
+// Saaf Karachi photo storage rules.
+// Photos are public to read (they appear on the public map), but only the
+// signed-in owner can upload into their own folder, images only, 5 MB max.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isImage() {
+      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+    }
+    function smallEnough() {
+      return request.resource.size < 5 * 1024 * 1024;
+    }
+
+    match /reports/{userId}/{file} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId && isImage() && smallEnough();
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /after/{userId}/{file} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId && isImage() && smallEnough();
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Everything else is closed.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
