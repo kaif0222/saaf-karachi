@@ -75,6 +75,18 @@ export default function App() {
     setToast({ id: Date.now(), text, tone });
   }, []);
 
+  // Warm up the lazy pages in the background so opening them later is instant.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      void import("./pages/DashboardPage");
+      void import("./pages/ImpactPage");
+      void import("./pages/PlanPage");
+      void import("./pages/DrivesPage");
+      void import("./pages/ProfilePage");
+    }, 2500);
+    return () => window.clearTimeout(t);
+  }, []);
+
   // Live data: Firestore is publicly readable, so visitors see the map before signing in.
   useEffect(() => {
     seedIfEmpty().catch((e) => console.warn("Seed skipped:", e));
