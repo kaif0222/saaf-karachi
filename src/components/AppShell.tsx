@@ -31,6 +31,17 @@ export function AppShell({ children, fullBleedMobile = false, bare = false }: Ap
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<Event | null>(null);
+  const [installDismissed, setInstallDismissed] = useState(false);
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const official = isOfficial(profile?.role);
 
@@ -54,6 +65,9 @@ export function AppShell({ children, fullBleedMobile = false, bare = false }: Ap
 
   return (
     <div className="min-h-screen bg-background text-on-background flex flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[2000] focus:bg-navy focus:text-on-navy focus:px-4 focus:py-2 focus:rounded-br-2xl font-label font-semibold">
+        Skip to content
+      </a>
       {alert?.active && (
         <div role="alert" className={`${alert.level === "heat" ? "bg-open-red-dark" : "bg-navy"} text-white`}>
           <div className="max-w-6xl mx-auto px-4 md:px-6 py-2 flex items-center gap-2">
@@ -146,6 +160,7 @@ export function AppShell({ children, fullBleedMobile = false, bare = false }: Ap
       </header>
 
       <main
+        id="main"
         className={`flex-1 flex flex-col w-full ${
           bare
             ? "pb-20 lg:pb-0"
@@ -156,6 +171,32 @@ export function AppShell({ children, fullBleedMobile = false, bare = false }: Ap
       >
         {children}
       </main>
+
+      {installPrompt && !installDismissed && (
+        <div className="fixed bottom-24 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-sm z-[1100] rounded-3xl bg-navy text-white p-4 shadow-2xl flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary">
+            <Icon name="eco" className="text-[24px]" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-label font-bold text-label-md">Install Saaf Karachi</p>
+            <p className="font-body text-body-md text-white/75">Home screen se ek tap mein report karo.</p>
+          </div>
+          <button
+            type="button"
+            className="shrink-0 rounded-full bg-sun-yellow px-4 py-2 font-label font-bold text-label-md text-navy"
+            onClick={async () => {
+              const promptEvent = installPrompt as Event & { prompt: () => Promise<void> };
+              await promptEvent.prompt().catch(() => {});
+              setInstallPrompt(null);
+            }}
+          >
+            Install
+          </button>
+          <button type="button" aria-label="Dismiss install prompt" className="shrink-0 text-white/70" onClick={() => setInstallDismissed(true)}>
+            <Icon name="close" className="text-[20px]" />
+          </button>
+        </div>
+      )}
 
       <nav aria-label="Mobile" className="lg:hidden fixed bottom-0 inset-x-0 z-[1000] bg-surface/95 backdrop-blur border-t border-outline-variant px-1 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] grid grid-cols-5">
         {mobileTabs.map((tab) =>

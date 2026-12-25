@@ -1,5 +1,11 @@
 # Changelog
 
+## v5 – 25 Dec 2026
+- Judges' live-try section on the landing page (Mayor demo, sample-photo Gemini scan, heatwave simulation)
+- Report page: sample photo button so anyone can test the Gemini scan in 10 seconds
+- Map: filter piles by any of Karachi's 25 towns; Impact page WhatsApp share
+- PWA install prompt, skip-to-content link, social share preview image
+
 ## v4 – 25 Dec 2026
 - Security hardening: field-level Firestore rules, storage rules + firebase.json, Firebase ID-token verification and rate limiting on Gemini endpoints, input sanitising and output clamping, bounded Firestore listeners
 - Clean-up completion and upvotes are now transactions (no double points, no count drift); photos upload only after Gemini accepts them

@@ -35,6 +35,16 @@ export default function ImpactPage() {
         <p className="font-label font-bold text-label-md uppercase tracking-wider text-primary">Open data</p>
         <h1 className="font-display font-bold text-[2rem] text-navy leading-tight">Karachi's clean-up, in numbers</h1>
         <p className="font-body text-body-lg text-on-surface-variant max-w-2xl">Every number here updates live from reports, Gemini photo scans and verified clean-ups. Anyone can see it, no login needed.</p>
+        <button
+          type="button"
+          onClick={() => {
+            const text = `Saaf Karachi: ${piles.length} piles reported, ${cleaned.length} verified clean-ups, ${kg} kg waste removed. Apni gali, apni zimmedari - join us: ${window.location.origin}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+          }}
+          className="mt-4 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-primary px-5 font-label font-bold text-label-md text-on-primary"
+        >
+          <Icon name="share" className="text-[20px]" /> Share Karachi's progress on WhatsApp
+        </button>
       </header>
 
       <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">

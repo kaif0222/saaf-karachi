@@ -6,6 +6,7 @@ import { LiveMap, type MapMarker } from "../components/LiveMap";
 import type { LatLng } from "../lib/geo";
 import type { HeatInfo } from "../lib/heat";
 import { predictHotspots } from "../lib/planner";
+import { TOWNS } from "../data/karachi";
 
 interface HomeMapScreenProps {
   piles: WastePile[];
@@ -38,9 +39,11 @@ export function HomeMapScreen({
   const [activeFilter, onFilterChange] = useState<MapFilter>("all");
   const [satellite, setSatellite] = useState(false);
   const [showHotspots, setShowHotspots] = useState(false);
+  const [town, setTown] = useState("All towns");
   const hotspots = useMemo(() => predictHotspots(piles), [piles]);
+  const townPiles = town === "All towns" ? piles : piles.filter((p) => p.town === town);
   const visiblePiles =
-    activeFilter === "all" ? piles : piles.filter((p) => p.status === activeFilter);
+    activeFilter === "all" ? townPiles : townPiles.filter((p) => p.status === activeFilter);
 
   const openCount = piles.filter((p) => p.status === "open").length;
   const claimedCount = piles.filter((p) => p.status === "claimed").length;
@@ -149,6 +152,18 @@ export function HomeMapScreen({
                 </button>
               );
             })}
+            <label className="sr-only" htmlFor="town-filter">Filter by town</label>
+            <select
+              id="town-filter"
+              value={town}
+              onChange={(e) => setTown(e.target.value)}
+              className="shrink-0 rounded-full border border-outline-variant bg-surface px-3 py-2 font-label font-semibold text-label-md text-navy shadow-sm"
+            >
+              <option>All towns</option>
+              {TOWNS.map((t) => (
+                <option key={t.name}>{t.name}</option>
+              ))}
+            </select>
           </div>
         </div>
 

@@ -104,7 +104,7 @@ export function ReportPileScreen({
       <div className="flex items-center justify-between">
         <h2 className="font-headline font-semibold text-headline-md text-navy">Report Pile</h2>
         <span className="font-label font-medium text-label-sm text-primary bg-primary-container px-2.5 py-1 rounded-full">
-          Step 1 of 1
+          {photoUrl ? "Photo ready · Gemini scan next" : "Photo · Location · Gemini scan"}
         </span>
       </div>
 
@@ -140,6 +140,16 @@ export function ReportPileScreen({
               className="hidden"
               data-testid="photo-input"
             />
+            {!photoUrl && (
+              <button
+                type="button"
+                onClick={() => { setPhotoUrl("/seed/pile-street.jpg"); onClearError(); }}
+                className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-navy text-on-navy font-label font-semibold text-label-md shadow-md whitespace-nowrap"
+              >
+                <Icon name="auto_awesome" className="text-[18px]" />
+                No pile nearby? Try a sample photo
+              </button>
+            )}
             {photoUrl && <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -258,7 +268,7 @@ export function ReportPileScreen({
               )}
             </button>
             <p className="font-body text-body-md text-on-surface-variant text-center">
-              Takes 10 seconds. No sign-up needed.
+              Gemini scans the photo, then your pin goes live on the map for everyone.
             </p>
           </div>
         </div>

@@ -171,6 +171,38 @@ export function LandingPage() {
         </ol>
       </section>
 
+      {/* Try it live */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 pb-16 w-full">
+        <div className="rounded-3xl border border-primary/30 bg-primary-container/50 p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display font-bold text-[1.5rem] leading-tight text-navy">Judges &amp; visitors: try it live in 10 seconds</h2>
+              <p className="mt-1 font-body text-body-lg text-on-surface-variant">One-tap demo accounts are on the login page. Or report a pile with the sample photo and watch Gemini scan it.</p>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 font-label font-semibold text-label-md text-primary">
+              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" /> {piles.length} reports live now
+            </span>
+          </div>
+          <div className="mt-5 grid sm:grid-cols-3 gap-3">
+            <Link to="/login" className="card-lift rounded-2xl bg-surface border border-outline-variant p-4">
+              <Icon name="account_balance" className="text-navy text-[24px]" />
+              <p className="mt-2 font-title font-semibold text-title-lg text-navy">Be the Mayor</p>
+              <p className="font-body text-body-md text-on-surface-variant">City dashboard, 25 towns ranked, broadcast a heat alert.</p>
+            </Link>
+            <Link to="/report" className="card-lift rounded-2xl bg-surface border border-outline-variant p-4">
+              <Icon name="auto_awesome" className="text-primary text-[24px]" />
+              <p className="mt-2 font-title font-semibold text-title-lg text-navy">Watch Gemini scan</p>
+              <p className="font-body text-body-md text-on-surface-variant">Use the sample photo - recyclables, hazards and priority in seconds.</p>
+            </Link>
+            <Link to="/heat" className="card-lift rounded-2xl bg-surface border border-outline-variant p-4">
+              <Icon name="thermostat" className="text-heat-orange text-[24px]" />
+              <p className="mt-2 font-title font-semibold text-title-lg text-navy">Simulate a heatwave</p>
+              <p className="font-body text-body-md text-on-surface-variant">See warnings and the nearest water and shade points.</p>
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="max-w-6xl mx-auto px-4 md:px-6 pb-20 w-full">
         <div className="rounded-3xl bg-gradient-to-r from-navy to-[#22318A] text-white p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
