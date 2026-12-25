@@ -4,6 +4,7 @@ import { useApp } from "../lib/appContext";
 import { dailySeries, recyclableTotals } from "../lib/activity";
 import { ActivityFeed } from "../components/ActivityFeed";
 import { Icon } from "../components/Icon";
+import { cleanlinessScore, co2SavedKg, scrapValuePkr } from "../lib/value";
 
 const COLORS = ["#0E7C3A", "#2D9CDB", "#F28C28", "#14215A", "#9B51E0", "#8A94A6"];
 
@@ -28,6 +29,8 @@ export default function ImpactPage() {
   const times = cleaned.filter((p) => p.doneAt && p.createdAt).map((p) => (p.doneAt! - p.createdAt!) / 3600_000);
   const avg = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0;
   const hazards = piles.reduce((s, p) => s + (p.hazards?.length || 0), 0);
+  const scrapTotal = piles.reduce((s, p) => s + scrapValuePkr(p.recyclables || []), 0);
+  const score = cleanlinessScore(piles);
 
   return (
     <div className="flex flex-col gap-5">
@@ -47,13 +50,16 @@ export default function ImpactPage() {
         </button>
       </header>
 
-      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         <Kpi icon="report" value={piles.length} label="Piles reported" />
         <Kpi icon="check_circle" value={cleaned.length} label="Verified clean-ups" />
         <Kpi icon="scale" value={`${kg} kg`} label="Waste removed (est.)" />
         <Kpi icon="recycling" value={items} label="Recyclable items found by Gemini" />
         <Kpi icon="schedule" value={avg ? `${avg} h` : "-"} label="Avg report-to-clean" />
         <Kpi icon="warning" value={hazards} label="Hazards flagged" />
+        <Kpi icon="eco" value={`${co2SavedKg(kg)} kg`} label="CO2e avoided (est.)" />
+        <Kpi icon="payments" value={`Rs ${scrapTotal.toLocaleString()}`} label="Scrap value found (est.)" />
+        <Kpi icon="speed" value={`${score}/100`} label="Karachi Cleanliness Score" />
       </section>
 
       <div className="grid lg:grid-cols-12 gap-5">

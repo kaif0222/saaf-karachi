@@ -1,5 +1,11 @@
 # Changelog
 
+## v6 – 25 Dec 2026
+- Live Gemini try-scan on the landing page (sample pile, no sign-up) with scrap value in PKR
+- Karachi Cleanliness Score (0-100) on landing and Impact, CO2e avoided and total scrap value KPIs
+- Interactive before/after drag slider
+- Smart duplicate warning when reporting near an existing open pile; voice dictation for the volunteer note (Urdu)
+
 ## v5 – 25 Dec 2026
 - Judges' live-try section on the landing page (Mayor demo, sample-photo Gemini scan, heatwave simulation)
 - Report page: sample photo button so anyone can test the Gemini scan in 10 seconds

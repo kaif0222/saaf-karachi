@@ -1,5 +1,6 @@
 import type { WastePile } from "../types";
 import { Icon } from "../components/Icon";
+import { scrapValuePkr } from "../lib/value";
 
 interface GeminiScanResultScreenProps {
   pile: WastePile;
@@ -63,6 +64,10 @@ export function GeminiScanResultScreen({
           <span className="font-title font-semibold text-title-md text-primary tabular-nums">
             {pile.priorityScore}/10 · ~{pile.estimatedKg} kg
           </span>
+        </div>
+        <div className="flex items-center justify-between p-3 rounded-xl bg-primary-container">
+          <span className="font-body text-body-md text-on-primary-container">Recyclables scrap value (est.)</span>
+          <span className="font-title font-bold text-title-md text-primary tabular-nums">Rs {scrapValuePkr(pile.recyclables)}</span>
         </div>
       </article>
 

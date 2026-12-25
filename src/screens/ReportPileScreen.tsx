@@ -4,7 +4,9 @@ import type { PileSize } from "../types";
 import { Icon } from "../components/Icon";
 import { SafeImage } from "../components/SafeImage";
 import { LiveMap } from "../components/LiveMap";
-import { reverseGeocode, type LatLng } from "../lib/geo";
+import { distanceMeters, formatDistance, reverseGeocode, type LatLng } from "../lib/geo";
+import { useApp } from "../lib/appContext";
+import { Link } from "react-router-dom";
 
 export interface ReportDraft {
   photoUrl: string;
@@ -46,6 +48,37 @@ export function ReportPileScreen({
   const [pos, setPos] = useState<LatLng>(userLocation);
   const [movedByUser, setMovedByUser] = useState(false);
   const [place, setPlace] = useState({ label: "Finding location...", neighborhood: "Karachi" });
+  const [listening, setListening] = useState(false);
+  const { piles } = useApp();
+  // Smart duplicate check: an open pile within 150 m is probably the same spot.
+  const nearby = piles
+    .filter((p) => p.status !== "cleaned")
+    .map((p) => ({ p, d: distanceMeters(pos, p) }))
+    .filter((x) => x.d < 150)
+    .sort((a, b) => a.d - b.d)[0];
+
+  const dictate = () => {
+    const SR = (window as unknown as { webkitSpeechRecognition?: new () => {
+      lang: string; interimResults: boolean;
+      onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      onend: (() => void) | null; onerror: (() => void) | null; start: () => void;
+    } }).webkitSpeechRecognition;
+    if (!SR) {
+      onNotify("Voice notes need Chrome. Type the note instead.", "error");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "ur-PK";
+    rec.interimResults = false;
+    rec.onresult = (e) => {
+      const text = e.results[0]?.[0]?.transcript || "";
+      if (text) setNote((n) => (n ? `${n} ${text}` : text));
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    setListening(true);
+    rec.start();
+  };
 
   // Follow the GPS fix until the reporter drags the pin themselves.
   useEffect(() => {
@@ -227,10 +260,31 @@ export function ReportPileScreen({
             </div>
           </section>
 
+          {nearby && (
+            <div role="alert" className="rounded-xl p-3.5 bg-sun-yellow-soft border border-sun-yellow text-on-sun-yellow-soft flex items-start gap-2.5">
+              <Icon name="info" className="text-[20px] shrink-0 mt-0.5" />
+              <p className="font-body text-body-md flex-1">
+                This spot may already be reported: <strong>{nearby.p.title}</strong> is {formatDistance(nearby.d)} away and still {nearby.p.status}.{" "}
+                <Link to={`/pile/${nearby.p.id}`} className="font-semibold underline">Open it and tap "I see it too"</Link>{" "}
+                instead of reporting twice - or submit anyway if it is a different pile.
+              </p>
+            </div>
+          )}
+
           <section className="flex flex-col gap-2">
-            <label htmlFor="pile-note" className="font-title font-semibold text-title-md text-navy">
-              Volunteer note (optional)
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="pile-note" className="font-title font-semibold text-title-md text-navy">
+                Volunteer note (optional)
+              </label>
+              <button
+                type="button"
+                onClick={dictate}
+                aria-pressed={listening}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label font-semibold text-label-md ${listening ? "bg-open-red text-white" : "bg-primary-container text-primary"}`}
+              >
+                <Icon name="mic" className="text-[17px]" /> {listening ? "Sun raha hoon..." : "Bol kar likho"}
+              </button>
+            </div>
             <textarea
               id="pile-note"
               rows={3}
