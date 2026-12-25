@@ -7,6 +7,7 @@ import type { LatLng } from "../lib/geo";
 import type { HeatInfo } from "../lib/heat";
 import { predictHotspots } from "../lib/planner";
 import { TOWNS } from "../data/karachi";
+import { TOWN_BOUNDARIES } from "../data/townBoundaries";
 
 interface HomeMapScreenProps {
   piles: WastePile[];
@@ -40,6 +41,7 @@ export function HomeMapScreen({
   const [satellite, setSatellite] = useState(false);
   const [showHotspots, setShowHotspots] = useState(false);
   const [town, setTown] = useState("All towns");
+  const [showBoundaries, setShowBoundaries] = useState(false);
   const hotspots = useMemo(() => predictHotspots(piles), [piles]);
   const townPiles = town === "All towns" ? piles : piles.filter((p) => p.town === town);
   const visiblePiles =
@@ -96,6 +98,13 @@ export function HomeMapScreen({
           fitToMarkers
           zoom={12}
           zones={showHotspots ? hotspots : undefined}
+          boundaries={
+            showBoundaries
+              ? Object.entries(TOWN_BOUNDARIES)
+                  .filter(([name]) => town === "All towns" || name === town)
+                  .map(([name, rings]) => ({ name, rings }))
+              : undefined
+          }
           className="absolute inset-0 w-full h-full"
         />
 
@@ -164,6 +173,16 @@ export function HomeMapScreen({
                 <option key={t.name}>{t.name}</option>
               ))}
             </select>
+            <button
+              type="button"
+              aria-pressed={showBoundaries}
+              onClick={() => setShowBoundaries((v) => !v)}
+              className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-2 font-label font-semibold text-label-md shadow-sm ${
+                showBoundaries ? "bg-navy text-on-navy border-navy" : "bg-surface text-navy border-outline-variant"
+              }`}
+            >
+              <Icon name="map" className="text-[17px]" /> Town boundaries
+            </button>
           </div>
         </div>
 

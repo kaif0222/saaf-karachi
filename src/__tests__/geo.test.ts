@@ -27,9 +27,10 @@ describe("karachi towns", () => {
     expect(TOWNS).toHaveLength(25);
     expect(TOWNS.reduce((s, t) => s + t.ucs, 0)).toBe(246);
   });
-  it("maps points to the nearest town", () => {
+  it("maps points to their town by real boundary polygon", () => {
     expect(townFor({ lat: 24.8605, lng: 67.0283 })).toBe("Saddar");
-    expect(townFor({ lat: 24.9636, lng: 67.0647 })).toBe("New Karachi");
+    // Nagan Chowrangi: nearest-centre said New Karachi, the OSM boundary says North Nazimabad.
+    expect(townFor({ lat: 24.9636, lng: 67.0647 })).toBe("North Nazimabad");
     expect(townFor({ lat: 24.8312, lng: 67.1288 })).toBe("Korangi");
   });
 });

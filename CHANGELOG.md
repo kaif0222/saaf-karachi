@@ -1,5 +1,9 @@
 # Changelog
 
+## v7 – 25 Dec 2026
+- Real town boundaries: OpenStreetMap polygons for 18 of Karachi's 25 towns decide which town a report belongs to (point-in-polygon), with nearest-centre fallback for the 7 newer split towns that have no OSM polygon yet
+- Map: "Town boundaries" overlay toggle drawing the polygons with town name tooltips
+
 ## v6 – 25 Dec 2026
 - Live Gemini try-scan on the landing page (sample pile, no sign-up) with scrap value in PKR
 - Karachi Cleanliness Score (0-100) on landing and Impact, CO2e avoided and total scrap value KPIs

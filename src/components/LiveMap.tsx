@@ -30,6 +30,8 @@ interface LiveMapProps {
   route?: LatLng[];
   /** AI hotspot zones drawn as shaded circles. */
   zones?: { id: string; lat: number; lng: number; radius: number; label: string; risk: number }[];
+  /** Town boundary polygons with name labels. */
+  boundaries?: { name: string; rings: [number, number][][] }[];
 }
 
 function pinHtml(m: MapMarker) {
@@ -80,6 +82,7 @@ export function LiveMap({
   fitToMarkers = false,
   route,
   zones,
+  boundaries,
 }: LiveMapProps) {
   const overlayRef = useRef<L.LayerGroup | null>(null);
   const elRef = useRef<HTMLDivElement | null>(null);
@@ -155,6 +158,13 @@ export function LiveMap({
     const layer = overlayRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
+    (boundaries || []).forEach((b) => {
+      b.rings.forEach((ring) => {
+        L.polygon(ring, { color: "#14215A", weight: 1.5, fillColor: "#0E7C3A", fillOpacity: 0.05 })
+          .bindTooltip(`${b.name} Town`, { sticky: true })
+          .addTo(layer);
+      });
+    });
     (zones || []).forEach((z) => {
       const color = z.risk >= 60 ? "#E5383B" : z.risk >= 35 ? "#F28C28" : "#F7C531";
       L.circle([z.lat, z.lng], { radius: z.radius, color, weight: 2, fillColor: color, fillOpacity: 0.18, dashArray: "6 6" })
@@ -169,7 +179,7 @@ export function LiveMap({
       }).addTo(layer);
       map.fitBounds(line.getBounds(), { padding: [70, 70], maxZoom: 16 });
     }
-  }, [zones, route]);
+  }, [zones, route, boundaries]);
 
   // User location dot.
   useEffect(() => {

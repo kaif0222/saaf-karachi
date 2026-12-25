@@ -1,4 +1,5 @@
 import { distanceMeters, type LatLng } from "../lib/geo";
+import { TOWN_BOUNDARIES } from "./townBoundaries";
 
 /** Karachi's 25 towns (Sindh Local Government Act 2021, 2023 elections), with approximate centres. */
 export interface Town {
@@ -37,8 +38,25 @@ export const TOWNS: Town[] = [
   { name: "Moriro Mirbahar", district: "Keamari", ucs: 8, lat: 24.82, lng: 66.9 },
 ];
 
-/** Nearest town centre: a fast stand-in for real town boundary polygons. */
-export function townFor(p: LatLng): string {
+/** Ray-casting point-in-polygon over [lat, lng] rings. */
+export function pointInRings(p: LatLng, rings: [number, number][][]): boolean {
+  return rings.some((ring) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [latI, lngI] = ring[i];
+      const [latJ, lngJ] = ring[j];
+      if (
+        lngI > p.lng !== lngJ > p.lng &&
+        p.lat < ((latJ - latI) * (p.lng - lngI)) / (lngJ - lngI) + latI
+      ) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  });
+}
+
+function nearestTown(p: LatLng): { town: Town; dist: number } {
   let best = TOWNS[0];
   let bestD = Infinity;
   for (const t of TOWNS) {
@@ -48,5 +66,27 @@ export function townFor(p: LatLng): string {
       best = t;
     }
   }
-  return best.name;
+  return { town: best, dist: bestD };
+}
+
+/**
+ * Which town a point belongs to. Real OpenStreetMap boundary polygons decide
+ * for the 18 towns that have them; the 7 newer split towns have no polygon
+ * yet, so when the nearest centre is one of those and clearly closer than the
+ * polygon town's centre, the split town wins. Outside every polygon (sea,
+ * outskirts) falls back to the nearest centre.
+ */
+export function townFor(p: LatLng): string {
+  const nearest = nearestTown(p);
+  for (const [name, rings] of Object.entries(TOWN_BOUNDARIES)) {
+    if (!pointInRings(p, rings)) continue;
+    if (!(nearest.town.name in TOWN_BOUNDARIES)) {
+      const polyTown = TOWNS.find((t) => t.name === name);
+      if (polyTown && nearest.dist < distanceMeters(p, polyTown) * 0.6) {
+        return nearest.town.name;
+      }
+    }
+    return name;
+  }
+  return nearest.town.name;
 }
