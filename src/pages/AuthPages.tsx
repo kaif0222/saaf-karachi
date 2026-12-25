@@ -5,12 +5,43 @@ import { authErrorMessage, useAuth } from "../lib/auth";
 import { TOWNS } from "../data/karachi";
 import type { Role } from "../lib/roles";
 
+/** One demo person per role in the chain of command - one tap to log in. */
 const DEMO = [
-  { label: "Mayor", email: "mayor@saafkarachi.app" },
-  { label: "Town Chairman", email: "town@saafkarachi.app" },
-  { label: "UC Chairman", email: "uc@saafkarachi.app" },
-  { label: "Volunteer", email: "volunteer@saafkarachi.app" },
-  { label: "Citizen", email: "citizen@saafkarachi.app" },
+  {
+    name: "Murtaza Wahab (Demo)",
+    label: "Mayor of Karachi",
+    email: "mayor@saafkarachi.app",
+    icon: "account_balance",
+    tryThis: "All 25 towns ranked, city-wide heat alert, appoint officials",
+  },
+  {
+    name: "Town Chairman (Demo)",
+    label: "Town Chairman - New Karachi",
+    email: "town@saafkarachi.app",
+    icon: "location_city",
+    tryThis: "Town dashboard, dispatch a truck, escalations from UCs",
+  },
+  {
+    name: "UC Chairman (Demo)",
+    label: "UC Chairman - Nagan Chowrangi",
+    email: "uc@saafkarachi.app",
+    icon: "home_pin",
+    tryThis: "Your UC's piles, escalate what volunteers cannot clear",
+  },
+  {
+    name: "Ayesha Khan",
+    label: "Volunteer",
+    email: "volunteer@saafkarachi.app",
+    icon: "volunteer_activism",
+    tryThis: "Claim a pile, clean it, Gemini verifies your after-photo",
+  },
+  {
+    name: "Hamza Ali",
+    label: "Citizen",
+    email: "citizen@saafkarachi.app",
+    icon: "campaign",
+    tryThis: "Report a pile with a photo and watch Gemini scan it",
+  },
 ];
 export const DEMO_PASSWORD = "SaafKarachi2026";
 
@@ -151,17 +182,35 @@ export function LoginPage() {
         New here? <Link to={`/signup${params.get("next") ? `?next=${params.get("next")}` : ""}`} className="font-semibold text-primary hover:underline">Create an account</Link>
       </p>
 
-      <details className="mt-6 rounded-2xl border border-outline-variant bg-surface p-4">
-        <summary className="cursor-pointer font-label font-semibold text-label-md text-navy">Demo accounts for judges</summary>
-        <p className="mt-2 font-body text-body-md text-on-surface-variant">Password for all: <code className="font-semibold text-navy">{DEMO_PASSWORD}</code></p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
+      <section className="mt-8" aria-label="Demo accounts">
+        <h2 className="font-title font-semibold text-title-lg text-navy">Demo accounts - one person per role</h2>
+        <p className="mt-1 font-body text-body-md text-on-surface-variant">
+          Judges: tap any person to log in as them. Password for all: <code className="font-semibold text-navy">{DEMO_PASSWORD}</code>
+        </p>
+        <div className="mt-3 flex flex-col gap-2.5">
           {DEMO.map((d) => (
-            <button key={d.email} type="button" disabled={busy} onClick={() => run(() => logIn(d.email, DEMO_PASSWORD))} className="px-3 py-2 rounded-xl bg-surface-variant font-label font-semibold text-label-md text-navy hover:bg-primary-container text-left">
-              {d.label}
+            <button
+              key={d.email}
+              type="button"
+              disabled={busy}
+              onClick={() => run(() => logIn(d.email, DEMO_PASSWORD))}
+              className="card-lift flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface p-3.5 text-left disabled:opacity-60"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-container font-headline font-bold text-title-lg text-primary">
+                {d.name.charAt(0)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 font-title font-semibold text-title-md text-navy">
+                  <Icon name={d.icon} className="text-[18px] text-primary" /> {d.name}
+                </span>
+                <span className="block font-label font-semibold text-label-md text-primary">{d.label}</span>
+                <span className="block font-body text-body-md text-on-surface-variant">{d.tryThis}</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-navy px-3.5 py-2 font-label font-bold text-label-md text-on-navy">Log in</span>
             </button>
           ))}
         </div>
-      </details>
+      </section>
     </AuthLayout>
   );
 }

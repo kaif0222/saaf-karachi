@@ -1,5 +1,8 @@
 # Changelog
 
+## v8 – 25 Dec 2026
+- Demo accounts: one visible person card per role on the login page (Mayor, Town Chairman, UC Chairman, Volunteer, Citizen) with what to try and one-tap login - all five verified working
+
 ## v7 – 25 Dec 2026
 - Real town boundaries: OpenStreetMap polygons for 18 of Karachi's 25 towns decide which town a report belongs to (point-in-polygon), with nearest-centre fallback for the 7 newer split towns that have no OSM polygon yet
 - Map: "Town boundaries" overlay toggle drawing the polygons with town name tooltips
