@@ -6,7 +6,7 @@ import { TOWNS } from "../data/karachi";
 import type { Role } from "../lib/roles";
 
 /** One demo person per role in the chain of command - one tap to log in. */
-const DEMO = [
+export const DEMO_PEOPLE = [
   {
     name: "Murtaza Wahab (Demo)",
     label: "Mayor of Karachi",
@@ -188,7 +188,7 @@ export function LoginPage() {
           Judges: tap any person to log in as them. Password for all: <code className="font-semibold text-navy">{DEMO_PASSWORD}</code>
         </p>
         <div className="mt-3 flex flex-col gap-2.5">
-          {DEMO.map((d) => (
+          {DEMO_PEOPLE.map((d) => (
             <button
               key={d.email}
               type="button"
@@ -205,6 +205,7 @@ export function LoginPage() {
                 </span>
                 <span className="block font-label font-semibold text-label-md text-primary">{d.label}</span>
                 <span className="block font-body text-body-md text-on-surface-variant">{d.tryThis}</span>
+                <span className="block font-label text-label-sm text-on-surface-variant break-all">{d.email} · Password: {DEMO_PASSWORD}</span>
               </span>
               <span className="shrink-0 rounded-full bg-navy px-3.5 py-2 font-label font-bold text-label-md text-on-navy">Log in</span>
             </button>

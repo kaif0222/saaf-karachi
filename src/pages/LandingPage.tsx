@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ensureSignedIn } from "../lib/firebase";
+import { useAuth } from "../lib/auth";
+import { DEMO_PEOPLE, DEMO_PASSWORD } from "./AuthPages";
 import { cleanlinessScore, scrapValuePkr } from "../lib/value";
 import { Icon } from "../components/Icon";
 import { useApp } from "../lib/appContext";
-import { useAuth } from "../lib/auth";
 import { ActivityFeed } from "../components/ActivityFeed";
 import { ROLE_FEATURES, ROLE_LABEL, type Role } from "../lib/roles";
 
@@ -170,6 +171,16 @@ export function LandingPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* Demo people */}
+      <section className="max-w-6xl mx-auto px-4 md:px-6 pb-16 w-full">
+        <p className="font-label font-bold text-label-md uppercase tracking-wider text-primary">Chain of command</p>
+        <h2 className="mt-1 font-display font-bold text-[1.8rem] leading-tight text-navy">Ek tap mein kisi bhi shakhs ban jao</h2>
+        <p className="mt-2 max-w-2xl font-body text-body-lg text-on-surface-variant">
+          Citizen se Mayor tak - har role ka demo account tayyar hai, sab ka password ek hi hai. Card dabao, seedha us shakhs ke dashboard mein.
+        </p>
+        <DemoPeopleCards />
       </section>
 
       {/* Try it live */}
@@ -340,6 +351,60 @@ function TryScan() {
             Priority {result.priorityScore}/10 · ~{result.estimatedKg} kg · scrap ~Rs {scrapValuePkr(result.recyclables)}
           </span>
         </div>
+      )}
+    </div>
+  );
+}
+
+function DemoPeopleCards() {
+  const { logIn } = useAuth();
+  const navigate = useNavigate();
+  const [busyEmail, setBusyEmail] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const enter = async (email: string, label: string) => {
+    setBusyEmail(email);
+    setFailed(false);
+    try {
+      await logIn(email, DEMO_PASSWORD);
+      navigate(label.includes("Volunteer") || label.includes("Citizen") ? "/map" : "/dashboard");
+    } catch {
+      setFailed(true);
+      setBusyEmail(null);
+    }
+  };
+  return (
+    <div className="mt-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {DEMO_PEOPLE.map((d) => (
+          <article key={d.email} className="card-lift flex flex-col rounded-3xl border border-outline-variant bg-surface p-5 shadow-[0_4px_16px_rgba(20,33,90,0.06)]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-container font-headline font-bold text-headline-md text-primary">
+              {d.name.charAt(0)}
+            </span>
+            <h3 className="mt-3 flex items-start gap-1.5 font-title font-semibold text-title-lg leading-snug text-navy">
+              <Icon name={d.icon} className="mt-0.5 shrink-0 text-[19px] text-primary" /> {d.name}
+            </h3>
+            <p className="mt-1 font-label font-bold text-label-md text-primary">{d.label}</p>
+            <p className="mt-2 flex-1 font-body text-body-md text-on-surface-variant">{d.tryThis}</p>
+            <p className="mt-3 rounded-xl bg-surface-variant px-3 py-2 font-label text-label-sm text-navy break-all">
+              {d.email}
+              <span className="block font-semibold">Password: {DEMO_PASSWORD}</span>
+            </p>
+            <button
+              type="button"
+              disabled={busyEmail !== null}
+              onClick={() => enter(d.email, d.label)}
+              className="mt-4 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-navy font-label font-bold text-label-md text-on-navy disabled:opacity-60"
+            >
+              <Icon name={busyEmail === d.email ? "progress_activity" : "login"} className={`text-[18px] ${busyEmail === d.email ? "animate-spin" : ""}`} />
+              {busyEmail === d.email ? "Login ho raha hai..." : "Is shakhs ban kar dekho"}
+            </button>
+          </article>
+        ))}
+      </div>
+      {failed && (
+        <p role="alert" className="mt-3 font-body text-body-md text-open-red">
+          Login nahi ho saka - <Link to="/login" className="font-semibold underline">login page se try karo</Link>.
+        </p>
       )}
     </div>
   );

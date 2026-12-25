@@ -1,5 +1,8 @@
 # Changelog
 
+## v9 – 25 Dec 2026
+- Demo people cards on the landing page too, each showing email and the shared demo password, one-tap login into that person's dashboard
+
 ## v8 – 25 Dec 2026
 - Demo accounts: one visible person card per role on the login page (Mayor, Town Chairman, UC Chairman, Volunteer, Citizen) with what to try and one-tap login - all five verified working
 
